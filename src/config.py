@@ -14,18 +14,25 @@ TABLES_DIR = ROOT / "outputs" / "tables"
 FIGURES_DIR = ROOT / "outputs" / "figures"
 PRODUCT_DIR = ROOT / "product"
 
-# Your project
-PRODUCT = "dashboard.qmd"  # "dashboard.qmd" (Option A) or "graphs.qmd" (Option B); delete the other file
-RAW_FILE = RAW_DIR / "fuelprice.csv"  # EXAMPLE
-PROCESSED_FILE = PROCESSED_DIR / "fuel_prices.csv"  # EXAMPLE: the analysis-ready table written by run_all.py
 
-# EXAMPLE settings: the fuel series to analyse, with the labels readers see.
-# A dictionary keeps codes and labels together, so a label is typed only once.
-FUELS = {
-    "ron95": "RON95",
-    "ron97": "RON97",
-    "diesel": "Diesel (Peninsular)",
-    "ron95_budi95": "RON95 (BUDI 95)",
+PRODUCT = "dashboard.qmd"  # "dashboard.qmd" (Option A) or "graphs.qmd" (Option B); delete the other file
+
+#Raw input files inside data/raw
+RAW_PRICES_FILE = RAW_DIR / "pricecatcher_2026-09.csv"
+RAW_PREMISE_FILE = RAW_DIR / "lookup_premise.csv"
+RAW_ITEM_FILE = RAW_DIR / "lookup_item.csv"
+
+PROCESSED_FILE = PROCESSED_DIR / "clean_prices.csv"
+
+#Project settings
+PREMISE_TYPES = [
+    "HYPERMARKET",
+    "SUPERMARKET",
+    "MINI MARKET",
+    "PASAR BASAH",
+]
+
+PRICE_BOUNDS_RM = {
+    "min": 0.05,
+    "max": 5000.0,
 }
-MAIN_FUELS = ["RON95", "RON97", "Diesel (Peninsular)"]  # sold throughout 2017-2026
-CHANGE_TOLERANCE_RM = 0.005  # a weekly change smaller than half a sen counts as "no change"
