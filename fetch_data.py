@@ -7,8 +7,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SOURCES = {
-    "pricecatcher_2026-09.csv": {
-        "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-09.csv",
+    "pricecatcher_2026-06.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-06.csv",
+        "page": "https://data.gov.my/data-catalogue/pricecatcher",
+        "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+        "licence": "CC BY 4.0",
+    },
+    "pricecatcher_2026-07.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-07.csv",
+        "page": "https://data.gov.my/data-catalogue/pricecatcher",
+        "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+        "licence": "CC BY 4.0",
+    },
+    "pricecatcher_2026-08.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-08.csv",
         "page": "https://data.gov.my/data-catalogue/pricecatcher",
         "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
         "licence": "CC BY 4.0",
