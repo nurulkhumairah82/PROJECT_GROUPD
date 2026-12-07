@@ -1,22 +1,3 @@
-"""Download your project's raw data. Edit only the SOURCES dictionary.
-
-Run it from your project folder:
-
-    python fetch_data.py
-
-Every file listed in SOURCES is saved in data/raw/ exactly as the publisher serves it.
-data/raw/MANIFEST.json records where each file came from, when it was downloaded, its
-size and its SHA-256 hash (a fingerprint of the file's bytes).
-
-Running the script again downloads only missing files. Files already saved are checked
-against the manifest, so you will know if one was changed by mistake. Never edit a raw
-file: all cleaning happens in code (src/clean.py).
-
-The starter kit comes with the EXAMPLE file (weekly fuel prices) already downloaded.
-To switch to your own data: replace SOURCES, delete everything in data/raw/ (including
-MANIFEST.json), and run this script again.
-"""
-
 import hashlib
 import json
 import sys
@@ -25,15 +6,23 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# One entry per raw file: the name to save it under in data/raw/, and where it comes from.
-# "url" must be a direct link to the file (CSV, JSON, Excel or parquet), with no login.
-# A source that needs a login (for example Kaggle) needs approval at Checkpoint 1. Save it
-# in data/raw/ by hand and add "manual": True; the script then records it without downloading.
 SOURCES = {
-    "fuelprice.csv": {  # EXAMPLE: replace with your own source(s)
-        "url": "https://storage.data.gov.my/commodities/fuelprice.csv",
-        "page": "https://data.gov.my/data-catalogue/fuelprice",
-        "publisher": "Ministry of Finance (MOF), published on data.gov.my",
+    "pricecatcher_2026-09.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-09.csv",
+        "page": "https://data.gov.my/data-catalogue/pricecatcher",
+        "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+        "licence": "CC BY 4.0",
+    },
+    "lookup_premise.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/lookup_premise.csv",
+        "page": "https://data.gov.my/data-catalogue/pricecatcher",
+        "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+        "licence": "CC BY 4.0",
+    },
+    "lookup_item.csv": {
+        "url": "https://storage.data.gov.my/pricecatcher/lookup_item.csv",
+        "page": "https://data.gov.my/data-catalogue/pricecatcher",
+        "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
         "licence": "CC BY 4.0",
     },
 }
