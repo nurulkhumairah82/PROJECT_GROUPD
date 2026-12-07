@@ -1,13 +1,31 @@
 {
   "files": {
-    "fuelprice.csv": {
-      "url": "https://storage.data.gov.my/commodities/fuelprice.csv",
-      "page": "https://data.gov.my/data-catalogue/fuelprice",
-      "publisher": "Ministry of Finance (MOF), published on data.gov.my",
+    "pricecatcher_2026-09.csv": {
+      "url": "https://storage.data.gov.my/pricecatcher/pricecatcher_2026-09.csv",
+      "page": "https://data.gov.my/data-catalogue/pricecatcher",
+      "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
       "licence": "CC BY 4.0",
-      "retrieved_at_utc": "2026-11-25T08:14:53+00:00",
-      "bytes": 56095,
-      "sha256": "afa966f73e77b20eeced2461801dc337579703391c8681ef58129311d33a6dd4"
+      "retrieved_at_utc": "2026-12-07T19:05:57+00:00",
+      "bytes": 45137790,
+      "sha256": "9378eb266d19ef7901cf162baa2bf6e449ea1e02a832a6cd8d6fefdbaa473830"
+    },
+    "lookup_premise.csv": {
+      "url": "https://storage.data.gov.my/pricecatcher/lookup_premise.csv",
+      "page": "https://data.gov.my/data-catalogue/pricecatcher",
+      "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+      "licence": "CC BY 4.0",
+      "retrieved_at_utc": "2026-12-07T19:05:57+00:00",
+      "bytes": 486759,
+      "sha256": "cc25213ebc78638e1b2534757edd6c52b4b6e53b25752ead903d6f548c336c51"
+    },
+    "lookup_item.csv": {
+      "url": "https://storage.data.gov.my/pricecatcher/lookup_item.csv",
+      "page": "https://data.gov.my/data-catalogue/pricecatcher",
+      "publisher": "Ministry of Domestic Trade and Cost of Living (KPDN), published on data.gov.my",
+      "licence": "CC BY 4.0",
+      "retrieved_at_utc": "2026-12-07T19:05:57+00:00",
+      "bytes": 56042,
+      "sha256": "c93f5b291f7de310da3f1c6f81a4f077b4456fb33f98dca4d3628a2f9ac47b64"
     }
   }
 }
