@@ -70,14 +70,13 @@ Before submitting, make sure one member has downloaded the data and opened it in
 | Member | Matric | Role (1–5) | Stage they review | Graph or panel they own |
 | :--- | :--- | :--- | :--- | :--- |
 | `NURUL KHUMAIRAH BINTI SAWLIHIM` | `311397` | **1. Data Lead** (`fetch_data.py`, `data_card.md`) | Cleaning (`load_check.py`, `clean.py`) | Graph 1: Median Price by Premise Type |
-| `SITI NURIN SAFFIYAH BINTI ABD SAMAD` | `312114` | **2. Cleaning Lead** (`load_check.py`, `clean.py`, `decision_log.md`) | Acquire (`data_card.md`, `MANIFEST.json`) | Graph 2: Price Spread by Premise Type |
-| `NUR NAAJIYA BINTI MOHD FAUZI` | `313429` | **3. Analysis Lead** (`analyse.py`) | Visualise (`visualise.py`, `graph_checklist.md`) | Graph 3: 3-Month Price Trend (Jun–Aug 2026) |
+| `NUR NAAJIYA BINTI MOHD FAUZI` | `313429` | **2. Cleaning Lead** (`load_check.py`, `clean.py`, `decision_log.md`) | Acquire (`data_card.md`, `MANIFEST.json`) | Graph 2: Price Spread by Premise Type |
+| `SITI NURIN SAFFIYAH BINTI ABD SAMAD` | `312114` | **3. Analysis Lead** (`analyse.py`) | Visualise (`visualise.py`, `graph_checklist.md`) | Graph 3: 3-Month Price Trend (Jun–Aug 2026) |
 | `NUR DAYANA ANIS BINTI AZHAR` | `311279` | **4. Graphs Lead** (`visualise.py`, `graph_checklist.md`) | Analyse (`analyse.py`) | Graph 4: District Basket Cost Ranking |
 | `NURUL NAJWA BINTI MUSTAFA` | `311294` | **5. Product Lead** (`graphs.qmd`, `run_all.py`, `README.md`) | End-to-end reproducibility & peer run | Graph 5: District Min–Max Price Gap |
 
 -**How the team communicates, and where the shared code lives:** 
 
 The team communicates daily via WhatsApp and holds regular in-person group meetings to review progress, while all shared code and documentation live in a **private GitHub repository** (https://github.com/nurulkhumairah82/PROJECT_GROUPD.git).
-
 
 
