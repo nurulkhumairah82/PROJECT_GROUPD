@@ -57,11 +57,11 @@ Before submitting, make sure one member has downloaded the data and opened it in
 
 | Graph or panel | Kind (trend, comparison, distribution, relationship) | Question it answers | Owner |
 | :--- | :--- | :--- | :--- | 
-| **Graph 1:** Median Price of 5 Student Staples by Premise Type (Grouped Bar Chart) | Comparison | **RQ1:** Which retail premise type (*Hypermarket, Supermarket, Mini Market, Wet Market*) offers the lowest median price for each of the 5 staple items in Kedah? | `NURUL KHUMAIRAH` |
-| **Graph 2:** Price Distribution & Stability of Fresh Staples by Premise Type (Boxplot) | Distribution | **RQ1:** Which premise type maintains the most stable and consistent prices (lowest price spread) for fresh items (chicken, eggs, onions)? | `SITI NURIN SAFFIYAH` |
-| **Graph 3:** 3-Month Median Price Trend: Weekdays vs. Weekends (Multi-line Chart) | Trend | **RQ1:** How did staple prices move from June to August 2026, and do weekend prices differ significantly from weekday prices? | `NUR DAYANA ANIS` |
-| **Graph 4:** Total Median Cost of the 5-Item Student Grocery Basket Across 11 Kedah Districts (Horizontal Ranked Bar Chart) | Comparison | **RQ2:** How do all 11 districts in Kedah rank from cheapest to most expensive based on the combined median cost of the 5-item grocery basket? | `NUR NAAJIYA` |
-| **Graph 5:** Cheapest vs. Most Expensive Premise Price Gap by District (Dumbbell / Range Chart) | Comparison / Relationship | **RQ2:** How wide is the price gap between the cheapest and most expensive retail premises within each Kedah district? | `NURUL NAJWA` |
+| **Graph 1:** Median Price of 5 Student Staples by Premise Type **(Grouped Bar Chart)** | Comparison | **RQ1:** Which retail premise type (*Hypermarket, Supermarket, Mini Market, Wet Market*) offers the lowest median price for each of the 5 staple items in Kedah? | `NURUL KHUMAIRAH` |
+| **Graph 2:** Price Distribution & Stability of Fresh Staples by Premise Type **(Boxplot)** | Distribution | **RQ1:** Which premise type maintains the most stable and consistent prices (lowest price spread) for fresh items (chicken, eggs, onions)? | `SITI NURIN SAFFIYAH` |
+| **Graph 3:** 3-Month Median Price Trend: Weekdays vs. Weekends **(Multi-line Chart)** | Trend | **RQ1:** How did staple prices move from June to August 2026, and do weekend prices differ significantly from weekday prices? | `NUR DAYANA ANIS` |
+| **Graph 4:** Total Median Cost of the 5-Item Student Grocery Basket Across 11 Kedah Districts **(Horizontal Ranked Bar Chart)** | Comparison | **RQ2:** How do all 11 districts in Kedah rank from cheapest to most expensive based on the combined median cost of the 5-item grocery basket? | `NUR NAAJIYA` |
+| **Graph 5:** Cheapest vs. Most Expensive Premise Price Gap by District **(Dumbbell Chart)** | Comparison / Relationship | **RQ2:** How wide is the price gap between the cheapest and most expensive retail premises within each Kedah district? | `NURUL NAJWA` |
 
 
 
@@ -75,7 +75,9 @@ Before submitting, make sure one member has downloaded the data and opened it in
 | `NUR DAYANA ANIS BINTI AZHAR` | `311279` | **4. Graphs Lead** (`visualise.py`, `graph_checklist.md`) | Analyse (`analyse.py`) | Graph 4: District Basket Cost Ranking |
 | `NURUL NAJWA BINTI MUSTAFA` | `311294` | **5. Product Lead** (`graphs.qmd`, `run_all.py`, `README.md`) | End-to-end reproducibility & peer run | Graph 5: District Min–Max Price Gap |
 
--**How the team communicates, and where the shared code lives:** The team communicates daily via WhatsApp and holds regular in-person group meetings to review progress, while all shared code and documentation live in a **private GitHub repository** (https://github.com/nurulkhumairah82/PROJECT_GROUPD.git).
+-**How the team communicates, and where the shared code lives:** 
+
+The team communicates daily via WhatsApp and holds regular in-person group meetings to review progress, while all shared code and documentation live in a **private GitHub repository** (https://github.com/nurulkhumairah82/PROJECT_GROUPD.git).
 
 
 
