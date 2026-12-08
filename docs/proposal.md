@@ -30,11 +30,11 @@ Before submitting, make sure one member has downloaded the data and opened it in
 
 - Numeric columns you will use (at least two): 
 
-`price` (RM), `premise_code`, and `item_code` (plus derived numeric metrics: total 5-item basket cost, median price, interquartile range, and min–max price spread).
+  `price` (RM), `premise_code`, and `item_code` (plus derived numeric metrics: total 5-item basket cost, median price, interquartile range, and min–max price spread).
 
 - Category or date columns you will use (at least one): 
 
-`date` (`2026-06-02` to `2026-08-30`, covering June, July, and August 2026, plus derived `month`, `day_of_week`, and `is_weekend`), `premise_type`, `district`, `state`, `item`, and `unit`.
+  `date` (`2026-06-02` to `2026-08-30`, covering June, July, and August 2026, plus derived `month`, `day_of_week`, and `is_weekend`), `premise_type`, `district`, `state`, `item`, and `unit`.
 
 - Three problems you have already seen in the data (missing values, inconsistent labels, odd values, mixed units...):
 
