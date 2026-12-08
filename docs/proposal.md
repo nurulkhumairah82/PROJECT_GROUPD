@@ -20,7 +20,8 @@ Before submitting, make sure one member has downloaded the data and opened it in
 
 ## 4. Data
 
-Dataset | Publisher | Link to the file (direct download) | Licence | Rows × columns | What one row is |
+|Dataset | Publisher | Link to the file (direct download) | Licence | Rows × columns | What one row is |
+| :--- | :--- | :--- | :--- | :--- | :--- |
 | KPDN PriceCatcher — Daily Prices (June 2026) | Ministry of Domestic Trade and Cost of Living (KPDN) via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-06.csv` | Open Data Malaysia / CC BY 4.0 | 1,763,560 × 4 *(105,899 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in June 2026. |
 | KPDN PriceCatcher — Daily Prices (July 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-07.csv` | Open Data Malaysia / CC BY 4.0 | 1,815,849 × 4 *(104,073 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in July 2026. |
 | KPDN PriceCatcher — Daily Prices (August 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-08.csv` | Open Data Malaysia / CC BY 4.0 | 1,933,285 × 4 *(111,814 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in August 2026. |
@@ -50,6 +51,7 @@ Dataset | Publisher | Link to the file (direct download) | Licence | Rows × col
 ![Layout Sketch](layout_sketch.png)
 
 | Graph or panel | Kind (trend, comparison, distribution, relationship) | Question it answers | Owner |
+| :--- | :--- | :--- | :--- | :--- | :--- |
 | **Graph 1:** Median Price of 5 Student Staples by Premise Type (Grouped Bar Chart) | Comparison | **RQ1:** Which retail premise type (*Hypermarket, Supermarket, Mini Market, Wet Market*) offers the lowest median price for each of the 5 staple items in Kedah? | `NURUL KHUMAIRAH` |
 | **Graph 2:** Price Distribution & Stability of Fresh Staples by Premise Type (Boxplot) | Distribution | **RQ1:** Which premise type maintains the most stable and consistent prices (lowest price spread) for fresh items (chicken, eggs, onions)? | `SITI NURIN SAFFIYAH` |
 | **Graph 3:** 3-Month Median Price Trend: Weekdays vs. Weekends (Multi-line Chart) | Trend | **RQ1:** How did staple prices move from June to August 2026, and do weekend prices differ significantly from weekday prices? | `NUR DAYANA ANIS` |
@@ -61,7 +63,7 @@ Dataset | Publisher | Link to the file (direct download) | Licence | Rows × col
 ## 6. Roles
 
 | Member | Matric | Role (1–5) | Stage they review | Graph or panel they own |
-
+| :--- | :--- | :--- | :--- | :--- | :--- |
 | `NURUL KHUMAIRAH BINTI SAWLIHIM` | `311397` | **1. Data Lead** (`fetch_data.py`, `data_card.md`) | Cleaning (`load_check.py`, `clean.py`) | Graph 1: Median Price by Premise Type |
 | `SITI NURIN SAFFIYAH BINTI ABD SAMAD` | `312114` | **2. Cleaning Lead** (`load_check.py`, `clean.py`, `decision_log.md`) | Acquire (`data_card.md`, `MANIFEST.json`) | Graph 2: Price Spread by Premise Type |
 | `NUR NAAJIYA BINTI MOHD FAUZI` | `313429` | **3. Analysis Lead** (`analyse.py`) | Visualise (`visualise.py`, `graph_checklist.md`) | Graph 3: 3-Month Price Trend (Jun–Aug 2026) |
