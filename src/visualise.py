@@ -100,12 +100,51 @@ def plot_graph2_staples_boxplot(
     fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
-
 # ## -------------------------------------------------------------------------
 # ## Graph 3 (owner: Siti Nurin Saffiyah - Role 3): 3-Month Price Trend (Jun-Aug 2026)
-# ## Input table: outputs/tables/weekday_weekend_trend.csv -> outputs/figures/
+# ## Input table: outputs/tables/weekday_weekend_trend.csv
+# ## Output file: outputs/figures/three_month_price_trend.png
 # ## -------------------------------------------------------------------------
+def plot_three_month_price_trend(trend_df: pd.DataFrame) -> plt.Figure:
+    """Trend (owner: Siti Nurin Saffiyah): weekly median basket cost (RM) comparing Weekday vs Weekend from Jun to Aug 2026."""
+    # ## 1. Convert week_start to datetime and sum weekly median item prices by Weekday vs Weekend
+    df = trend_df.copy()
+    df["week_start"] = pd.to_datetime(df["week_start"])
+    weekly_basket = (
+        df.groupby(["week_start", "is_weekend"], as_index=False)["median_price_rm"]
+        .sum()
+        .sort_values("week_start")
+    )
 
+    # ## 2. Plot line chart with markers using colorblind-safe palette (no title inside figure)
+    fig, ax = plt.subplots(figsize=(9.0, 4.8))
+    style_map = {
+        "Weekday": {"color": PALETTE[0], "marker": "o", "linestyle": "-"},
+        "Weekend": {"color": PALETTE[1], "marker": "s", "linestyle": "--"},
+    }
+
+    for day_type in ["Weekday", "Weekend"]:
+        subset = weekly_basket[weekly_basket["is_weekend"] == day_type]
+        if not subset.empty:
+            cfg = style_map[day_type]
+            ax.plot(
+                subset["week_start"],
+                subset["median_price_rm"],
+                label=day_type,
+                color=cfg["color"],
+                marker=cfg["marker"],
+                linestyle=cfg["linestyle"],
+                linewidth=2.0,
+                markersize=5.5,
+            )
+
+    # ## 3. Format axes clearly with units (RM) and clean date ticks
+    ax.set_xlabel("Week starting (Jun–Aug 2026)")
+    ax.set_ylabel("Total median basket cost (RM)")
+    ax.legend(title="Day type", frameon=True)
+    fig.autofmt_xdate(rotation=30)
+    fig.tight_layout()
+    return fig
 
 # ## -------------------------------------------------------------------------
 # ## Graph 4 (owner: Dayana - Role 4): District Basket Cost Ranking [READY]
@@ -144,7 +183,7 @@ def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
 
     fig.tight_layout()
     return fig
-
+    
 
 # ## -------------------------------------------------------------------------
 # ## Graph 5 (owner: Nurul Najwa - Role 5): District Min-Max Premise Price Gap
