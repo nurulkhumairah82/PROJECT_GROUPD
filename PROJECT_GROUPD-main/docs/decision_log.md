@@ -1,0 +1,12 @@
+# Decision log
+
+Record every decision that changes the data, the method or the scope, and every piece of instructor or peer feedback and what you did with it. Newest at the bottom. The first rows are examples from the fuel-price example: replace them.
+
+| Date | Decision or feedback | Options considered | What we chose and why | Who |
+|---|---|---|---|---|
+| 2026-12-09 | Monthly transaction files are split across three separate CSVs (June–August 2026) | Analyse one month only; concatenate all three months (`pd.concat`) | Concatenate all three months (`5,512,694` raw rows combined) to capture multi-month price stability and variation across retail formats | Cleaning Lead |
+| 2026-12-09 | Lookup tables (`lookup_premise.csv` and `lookup_item.csv`) contain `-1` sentinel placeholder rows | Keep placeholder rows as `"Unknown"`; drop `-1` rows before merging | Drop `-1` rows (`2` lookup rows removed) because they represent invalid system placeholders rather than real retail outlets or grocery items | Cleaning Lead |
+| 2026-12-09 | `premise_type` contains trailing whitespace (e.g., `'Pasar Basah '`) and inconsistent naming (`PASAR RAYA / SUPERMARKET`, `PASAR MINI`) | Leave raw strings as-is; strip whitespace and map labels to `config.PREMISE_TYPES` | Apply `.str.strip()`, `.str.upper()`, and `.replace()` (`338` premise records standardised) so identical store formats do not split into separate categories during grouping | Cleaning Lead |
+| 2026-12-09 | Raw dataset covers all item groups and outlet types beyond household fresh groceries | Keep all item groups and outlets; filter to `item_group == 'BARANGAN SEGAR'` and the 4 target premise types (`PASAR BASAH`, `MINI MARKET`, `SUPERMARKET`, `HYPERMARKET`) | Filter to fresh groceries across the 4 main retail formats (`2,376,993` rows removed across scope filtering, deduplication, and price bounds; `3,135,701` clean rows retained) to directly answer the project research question | Cleaning Lead |
+| 2026-12-09 | Raw prices include extreme data-entry typos (`min = RM 0.01`, `max = RM 7,090.00`) that failed strict raw bounds checks | Fail the pipeline in `load_check.py` on outliers; enforce `price > 0` in `load_check.py` and filter `PRICE_BOUNDS_RM` (`RM 0.05` – `RM 5,000.00`) in `clean.py` | Filter out-of-bounds prices in `clean.py` instead of crashing the pipeline so extreme surveyor input typos do not distort mean prices while preserving valid retail observations | Cleaning Lead |
+| | | | | |

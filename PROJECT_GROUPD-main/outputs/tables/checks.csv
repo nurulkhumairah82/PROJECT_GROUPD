@@ -1,0 +1,7 @@
+check,passed
+series_type is only 'level' or 'change_weekly',True
+every date is written YYYY-MM-DD,True
+one row per date and series type,True
+"RON95, RON97 and diesel prices are never missing",True
+prices are between RM 0.50 and RM 10 per litre,True
+published weekly changes equal the change in price,True
