@@ -6,6 +6,7 @@ goes on the dashboard card or the graph page, where it can be checked against th
 """
 
 from pathlib import Path
+from src import config
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -39,6 +40,65 @@ def save_figure(fig: plt.Figure, path: Path, dpi: int = 200) -> Path:
 # ## Graph 2 (owner: Nur Naajiya - Role 2): Price Spread by Premise Type
 # ## Input table: premise_item_summary / processed data -> outputs/figures/
 # ## -------------------------------------------------------------------------
+def plot_graph2_staples_boxplot(
+    df: pd.DataFrame,
+    out_path: str = "outputs/fig_02_staples_boxplot.png",
+) -> None:
+    """Plot Graph 2: 3-panel boxplot of fresh staple prices across premise types."""
+    staple_items = [
+        "AYAM BERSIH - STANDARD",
+        "TELUR AYAM GRED B",
+        "BAYAM HIJAU",
+    ]
+    sub_all = df[df["item"].isin(staple_items)].copy()
+    sub_all["premise_type"] = pd.Categorical(
+        sub_all["premise_type"], categories=config.PREMISE_TYPES, ordered=True
+    )
+
+    items = [item for item in staple_items if item in sub_all["item"].unique()]
+    fig, axes = plt.subplots(1, len(items), figsize=(15, 5.5), sharey=False)
+
+    palette = dict(
+        zip(config.PREMISE_TYPES, sns.color_palette("colorblind", len(config.PREMISE_TYPES)))
+    )
+
+    for ax, item_name in zip(axes, items):
+        sub = sub_all[sub_all["item"] == item_name]
+        unit = sub["unit"].iloc[0] if len(sub) > 0 else ""
+
+        sns.boxplot(
+            data=sub,
+            x="premise_type",
+            y="price",
+            hue="premise_type",
+            palette=palette,
+            showfliers=False,
+            legend=False,
+            ax=ax,
+        )
+        ax.set_title(f"{item_name}\n({unit})", fontsize=10, fontweight="bold")
+        ax.set_xlabel("")
+        ax.set_ylabel("Price (RM)" if ax == axes[0] else "")
+        ax.tick_params(axis="x", rotation=25)
+        ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    fig.suptitle(
+        "Price Distribution & Stability of Fresh Staples by Premise Type (Jun–Aug 2026)",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
+    fig.text(
+        0.5,
+        -0.04,
+        "Source: KPDN PriceCatcher via OpenDOSM (June–August 2026). Boxes show median and interquartile range (IQR).",
+        ha="center",
+        fontsize=9,
+        color="dimgray",
+    )
+    plt.tight_layout()
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
 
 
 # ## -------------------------------------------------------------------------
