@@ -188,4 +188,4 @@ if __name__ == "__main__":
     district_summary = pd.read_csv("outputs/tables/district_basket_summary.csv")
     fig5 = plot_district_price_gap(district_summary)
     save_figure(fig5, Path("outputs/figures/district_premise_price_gap.png"), dpi=200)
-    print("Berjaya! Graf disimpan di outputs/figures/district_premise_price_gap.png")
+    print("Success! Graph saved to outputs/figures/district_premise_price_gap.png")
