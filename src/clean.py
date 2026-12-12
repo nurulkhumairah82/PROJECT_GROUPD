@@ -1,6 +1,6 @@
 """Stage 3b: turn the checked raw data into one tidy, analysis-ready table.
 
-Owner: <name, role 2>.  Reviewer: <name, role 1>.
+Owner: <Naajiya, role 2>.  Reviewer: <Khumairah, role 1>.
 
 Rules for this file:
 - start from a copy of the raw DataFrame and never change the raw file;
@@ -11,46 +11,96 @@ EXAMPLE code below: rewrite it for your own data.
 """
 
 import pandas as pd
-
 from src import config
 
 
-def clean(raw: pd.DataFrame) -> pd.DataFrame:
-    """Return one row per announcement date and fuel, with columns date, year, fuel, price_rm."""
-    df = raw.copy()
+def load_raw_monthly() -> pd.DataFrame:
+    """Read and concatenate the June, July, and August 2026 raw CSV files."""
+    frames = [pd.read_csv(path) for path in config.RAW_MONTHLY_FILES]
+    combined = pd.concat(frames, ignore_index=True)
+    if len(combined) != sum(len(f) for f in frames):
+        raise ValueError("Row count mismatch after concatenating monthly files.")
+    return combined
 
-    # Text tidying: column names and labels in one consistent form ("Level " -> "level").
+
+def clean(
+    raw_prices: pd.DataFrame,
+    raw_premise: pd.DataFrame,
+    raw_item: pd.DataFrame,
+) -> pd.DataFrame:
+    """Clean lookup tables, standardize premise types, merge, and return tidy data."""
+    df = raw_prices.copy()
+    prem = raw_premise.copy()
+    item = raw_item.copy()
+
+    # 1. Text tidying (Week 10: String methods)
     df.columns = df.columns.str.strip().str.lower()
-    df["series_type"] = df["series_type"].str.strip().str.lower()
+    prem.columns = prem.columns.str.strip().str.lower()
+    item.columns = item.columns.str.strip().str.lower()
 
-    # Keep the price rows. The weekly-change rows repeat the same information, and
-    # load_check.py has already confirmed that they agree with the prices.
-    prices = df[df["series_type"] == "level"].copy()
-    prices["date"] = pd.to_datetime(prices["date"], format="%Y-%m-%d")
+    for col in ["premise", "premise_type", "state", "district"]:
+        prem[col] = prem[col].astype(str).str.strip()
+    for col in ["item", "unit", "item_group", "item_category"]:
+        item[col] = item[col].astype(str).str.strip()
 
-    # Reshape from wide (one column per fuel) to long (one row per fuel and date),
-    # the shape that grouping and Seaborn both expect.
-    long = prices.melt(
-        id_vars="date", value_vars=list(config.FUELS), var_name="fuel_code", value_name="price_rm"
+    # Selaraskan label premise_type dengan config.PREMISE_TYPES
+    prem["premise_type"] = prem["premise_type"].str.upper().replace({
+        "PASAR RAYA / SUPERMARKET": "SUPERMARKET",
+        "PASAR MINI": "MINI MARKET",
+    })
+
+    # 2. Buang baris sentinel (-1) daripada jadual lookup
+    prem = prem[prem["premise_code"] != -1].copy()
+    item = item[item["item_code"] != -1].copy()
+
+    # 3. Tapis awal premis & item sebelum merge supaya lebih laju untuk 3 bulan data
+    prem_filtered = prem[prem["premise_type"].isin(config.PREMISE_TYPES)].copy()
+    item_filtered = item[item["item_group"] == "BARANGAN SEGAR"].copy()
+
+    # 4. Merge (inner join untuk kekalkan hanya barangan segar di 4 jenis premis pilihan)
+    merged = df.merge(prem_filtered, on="premise_code", how="inner").merge(
+        item_filtered, on="item_code", how="inner"
     )
-    # Row-count check: a reshape must give exactly one row per date and fuel.
-    if len(long) != len(prices) * len(config.FUELS):
-        raise ValueError(f"reshape gave {len(long)} rows, expected {len(prices) * len(config.FUELS)}")
+    if len(merged) == 0:
+        raise ValueError("Merge produced 0 rows; check premise_type or item_group filters.")
 
-    # A series is empty before it began (BUDI 95 started on 30 September 2025). Those rows
-    # are "not applicable", not zero, so they are removed rather than filled in.
-    long = long.dropna(subset=["price_rm"])
+    # 5. Buang duplikasi transaksi jika ada
+    merged = merged.drop_duplicates(subset=["date", "premise_code", "item_code"]).copy()
 
-    # Readable labels as an ordered category, so tables and legends keep the same order.
-    long["fuel"] = pd.Categorical(
-        long["fuel_code"].map(config.FUELS), categories=list(config.FUELS.values()), ordered=True
+    # 5b. Buang harga di luar julat munasabah PRICE_BOUNDS_RM (RM 0.05 – RM 5000.00)
+    merged = merged[
+        (merged["price"] >= config.PRICE_BOUNDS_RM["min"])
+        & (merged["price"] <= config.PRICE_BOUNDS_RM["max"])
+    ].copy()
+
+    # 6. Tukar format tarikh, bulan, dan kategori bertertib (Week 7: Categorical)
+    merged["date"] = pd.to_datetime(merged["date"], format="%Y-%m-%d")
+    merged["month"] = merged["date"].dt.to_period("M").astype(str)
+    merged["premise_type"] = pd.Categorical(
+        merged["premise_type"], categories=config.PREMISE_TYPES, ordered=True
     )
-    long["year"] = long["date"].dt.year
-    return long[["date", "year", "fuel", "price_rm"]].sort_values(["fuel", "date"]).reset_index(drop=True)
+
+    cols = [
+        "date",
+        "month",
+        "state",
+        "district",
+        "premise_code",
+        "premise",
+        "premise_type",
+        "item_code",
+        "item",
+        "unit",
+        "item_category",
+        "price",
+    ]
+    return merged[cols].sort_values(["premise_type", "date", "state"]).reset_index(drop=True)
 
 
 def read_processed(path=config.PROCESSED_FILE) -> pd.DataFrame:
     """Read the processed CSV back with the same types that clean() produced."""
     df = pd.read_csv(path, parse_dates=["date"])
-    df["fuel"] = pd.Categorical(df["fuel"], categories=list(config.FUELS.values()), ordered=True)
+    df["premise_type"] = pd.Categorical(
+        df["premise_type"], categories=config.PREMISE_TYPES, ordered=True
+    )
     return df

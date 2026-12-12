@@ -1,15 +1,7 @@
 {
-  "first_date": "30 March 2017",
-  "latest_date": "19 November 2026",
-  "announcements": "488",
-  "RON95": "RM 3.72",
-  "RON97": "RM 4.00",
-  "Diesel (Peninsular)": "RM 4.72",
-  "RON95 (BUDI 95)": "RM 1.99",
-  "correlation": {
-    "fuel_a": "RON97",
-    "fuel_b": "Diesel (Peninsular)",
-    "n": 487,
-    "r": 0.614
-  }
+  "kedah_records": "7,730",
+  "date_range": "02 Jun 2026 \u2013 30 Aug 2026",
+  "lowest_item_median": "RM 8.39 (HYPERMARKET)",
+  "cheapest_district": "Kuala Muda (RM 19.64)",
+  "widest_gap_district": "Kuala Muda (RM 14.20)"
 }
