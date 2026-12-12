@@ -42,7 +42,7 @@ def save_figure(fig: plt.Figure, path: Path, dpi: int = 200) -> Path:
 # ## -------------------------------------------------------------------------
 def plot_graph2_staples_boxplot(
     df: pd.DataFrame,
-    out_path: str = "outputs/fig_02_staples_boxplot.png",
+    out_path: str = "outputs/figures/fig_02_staples_boxplot.png",
 ) -> None:
     """Plot Graph 2: 3-panel boxplot of fresh staple prices across premise types."""
     staple_items = [
