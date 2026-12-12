@@ -3,25 +3,20 @@
 Every member owns one graph function: write your name on it. save_figure is shared.
 A figure has axis labels and units but no title: the title, which states the finding,
 goes on the dashboard card or the graph page, where it can be checked against the numbers.
-EXAMPLE code below: rewrite it for your own data.
 """
 
 from pathlib import Path
+from src import config
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from src import config
-
 sns.set_theme(style="whitegrid", palette="colorblind")
 
-# One colour and one line style per fuel, used in every graph, so a reader learns them once.
-# Line styles mean the graphs can still be read without colour.
-COLOURS = dict(zip(config.FUELS.values(), sns.color_palette("colorblind", len(config.FUELS))))
-LINE_STYLES = dict(zip(config.FUELS.values(), ["-", "--", "-.", ":"]))
-HATCHES = ["", "//", ".."]
+# ## Shared colour setup (colorblind-safe) for group consistency across plots
+PALETTE = sns.color_palette("colorblind", 8)
 
 
 def save_figure(fig: plt.Figure, path: Path, dpi: int = 200) -> Path:
@@ -35,44 +30,219 @@ def save_figure(fig: plt.Figure, path: Path, dpi: int = 200) -> Path:
     return path
 
 
-def plot_price_trend(prices: pd.DataFrame) -> plt.Figure:
-    """Trend (owner: <name>): price per litre of each fuel at every announcement."""
-    fig, ax = plt.subplots(figsize=(10, 4))
-    for fuel, group in prices.groupby("fuel", observed=True):
-        ax.plot(group["date"], group["price_rm"], drawstyle="steps-post",  # a price holds until the next announcement
-                color=COLOURS[fuel], linestyle=LINE_STYLES[fuel], linewidth=1.8, label=fuel)
-    ax.set_xlabel("")
-    ax.set_ylabel("RM per litre")
-    ax.set_ylim(bottom=0)
-    ax.legend(loc="upper left", frameon=True)
+# ## -------------------------------------------------------------------------
+# ## Graph 1 (owner: Nurul Khumairah - Role 1): Median Price by Premise Type
+# ## Input table: outputs/tables/premise_item_summary.csv -> outputs/figures/
+# ## -------------------------------------------------------------------------
+
+
+# ## -------------------------------------------------------------------------
+# ## Graph 2 (owner: Nur Naajiya - Role 2): Price Spread by Premise Type
+# ## Input table: premise_item_summary / processed data -> outputs/figures/
+# ## -------------------------------------------------------------------------
+def plot_graph2_staples_boxplot(
+    df: pd.DataFrame,
+    out_path: str = "outputs/figures/fig_02_staples_boxplot.png",
+) -> None:
+    """Plot Graph 2: 3-panel boxplot of fresh staple prices across premise types."""
+    staple_items = [
+        "AYAM BERSIH - STANDARD",
+        "TELUR AYAM GRED B",
+        "BAYAM HIJAU",
+    ]
+    sub_all = df[df["item"].isin(staple_items)].copy()
+    sub_all["premise_type"] = pd.Categorical(
+        sub_all["premise_type"], categories=config.PREMISE_TYPES, ordered=True
+    )
+
+    items = [item for item in staple_items if item in sub_all["item"].unique()]
+    fig, axes = plt.subplots(1, len(items), figsize=(15, 5.5), sharey=False)
+
+    palette = dict(
+        zip(config.PREMISE_TYPES, sns.color_palette("colorblind", len(config.PREMISE_TYPES)))
+    )
+
+    for ax, item_name in zip(axes, items):
+        sub = sub_all[sub_all["item"] == item_name]
+        unit = sub["unit"].iloc[0] if len(sub) > 0 else ""
+
+        sns.boxplot(
+            data=sub,
+            x="premise_type",
+            y="price",
+            hue="premise_type",
+            palette=palette,
+            showfliers=False,
+            legend=False,
+            ax=ax,
+        )
+        ax.set_title(f"{item_name}\n({unit})", fontsize=10, fontweight="bold")
+        ax.set_xlabel("")
+        ax.set_ylabel("Price (RM)" if ax == axes[0] else "")
+        ax.tick_params(axis="x", rotation=25)
+        ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    fig.suptitle(
+        "Price Distribution & Stability of Fresh Staples by Premise Type (Jun–Aug 2026)",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
+    fig.text(
+        0.5,
+        -0.04,
+        "Source: KPDN PriceCatcher via OpenDOSM (June–August 2026). Boxes show median and interquartile range (IQR).",
+        ha="center",
+        fontsize=9,
+        color="dimgray",
+    )
+    plt.tight_layout()
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+# ## -------------------------------------------------------------------------
+# ## Graph 3 (owner: Siti Nurin Saffiyah - Role 3): 3-Month Price Trend (Jun-Aug 2026)
+# ## Input table: outputs/tables/weekday_weekend_trend.csv -> outputs/figures/
+# ## -------------------------------------------------------------------------
+
+
+# ## -------------------------------------------------------------------------
+# ## Graph 4 (owner: Dayana - Role 4): District Basket Cost Ranking [READY]
+# ## Input table: outputs/tables/district_basket_summary.csv
+# ## Output file: outputs/figures/district_basket_ranking.png
+# ## -------------------------------------------------------------------------
+def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
+    """Comparison (owner: Dayana): median 5-item grocery basket cost (RM) across Kedah districts, ranked cheapest to priciest."""
+    # ## 1. Sort ascending so cheapest district is highlighted clearly at the bottom/top of ranking
+    ranked = district_summary.sort_values("basket_median_rm", ascending=True).reset_index(drop=True)
+
+    # ## 2. Build horizontal bar chart using colorblind-safe palette (no title inside figure)
+    fig, ax = plt.subplots(figsize=(8.5, 4.8))
+    bar_colours = [PALETTE[2] if idx == 0 else PALETTE[0] for idx in range(len(ranked))]
+    bars = ax.barh(
+        ranked["district_clean"],
+        ranked["basket_median_rm"],
+        color=bar_colours,
+        edgecolor="white",
+    )
+
+    # ## 3. Label axes clearly with units (RM) and leave headroom for direct value labels
+    ax.set_xlabel("Median basket cost (RM)")
+    ax.set_ylabel("District (Kedah)")
+    ax.set_xlim(0, ranked["basket_median_rm"].max() * 1.15)
+
+    for bar, val in zip(bars, ranked["basket_median_rm"]):
+        ax.text(
+            val + 0.35,
+            bar.get_y() + bar.get_height() / 2,
+            f"RM {val:.2f}",
+            va="center",
+            ha="left",
+            fontsize=8.5,
+        )
+
+    fig.tight_layout()
     return fig
 
 
-def plot_change_frequency(frequency: pd.DataFrame) -> plt.Figure:
-    """Comparison (owner: <name>): % of announcements in each year with a price change, by fuel."""
-    data = frequency.reset_index().melt(id_vars="year", var_name="fuel", value_name="percent")
-    data = data[data["fuel"].isin(config.MAIN_FUELS)]
-    fig, ax = plt.subplots(figsize=(8, 4))
-    sns.barplot(data=data, x="year", y="percent", hue="fuel", hue_order=config.MAIN_FUELS,
-                palette=COLOURS, ax=ax)
-    for bars, hatch in zip(ax.containers, HATCHES):  # patterns, so the fuels differ without colour
-        for bar in bars:
-            bar.set_hatch(hatch)
-            bar.set_edgecolor("white")
-    ax.set_xlabel("")
-    ax.set_ylabel("% of announcements with a change")
-    ax.set_ylim(0, 100)
-    ax.legend(title=None, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=3, frameon=False)
+# ## -------------------------------------------------------------------------
+# ## Graph 5 (owner: Nurul Najwa - Role 5): District Min-Max Premise Price Gap
+# ## Input table: outputs/tables/district_basket_summary.csv
+# ## Output file: outputs/figures/district_premise_price_gap.png
+# ## -------------------------------------------------------------------------
+def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
+    """Comparison / Relationship (owner: Nurul Najwa): cheapest vs. most expensive store basket price gap (RM) across Kedah districts."""
+    # ## 1. Sort by price gap ascending so the widest gap appears prominently at the top
+    ranked = district_summary.sort_values("price_gap_rm", ascending=True).reset_index(drop=True)
+
+    # ## 2. Build Dumbbell Chart using shared colorblind-safe PALETTE (no title inside figure)
+    fig, ax = plt.subplots(figsize=(9.0, 5.2))
+    y_pos = np.arange(len(ranked))
+
+    # Draw horizontal range line connecting cheapest store to most expensive store
+    ax.hlines(
+        y=y_pos,
+        xmin=ranked["min_store_basket_rm"],
+        xmax=ranked["max_store_basket_rm"],
+        color="#7F8C8D",
+        linewidth=2.2,
+        zorder=1,
+    )
+
+    # Plot Cheapest Premise (Min) & Most Expensive Premise (Max) points
+    ax.scatter(
+        ranked["min_store_basket_rm"],
+        y_pos,
+        color=PALETTE[2],  # Bluish-green (colorblind-safe)
+        s=75,
+        label="Cheapest premise (Min)",
+        zorder=2,
+    )
+    ax.scatter(
+        ranked["max_store_basket_rm"],
+        y_pos,
+        color=PALETTE[3],  # Vermilion/Red-orange (colorblind-safe)
+        s=75,
+        label="Most expensive premise (Max)",
+        zorder=2,
+    )
+
+    # ## 3. Add direct RM labels for min, max, and the savings gap
+    x_min_all = ranked["min_store_basket_rm"].min()
+    x_max_all = ranked["max_store_basket_rm"].max()
+    x_span = x_max_all - x_min_all
+
+    for idx, row in ranked.iterrows():
+        min_val = row["min_store_basket_rm"]
+        max_val = row["max_store_basket_rm"]
+        gap_val = row["price_gap_rm"]
+
+        # Label left of cheapest point
+        ax.text(
+            min_val - (x_span * 0.025),
+            idx,
+            f"RM {min_val:.2f}",
+            va="center",
+            ha="right",
+            fontsize=8,
+            color="#1E293B",
+        )
+        # Label right of most expensive point
+        ax.text(
+            max_val + (x_span * 0.025),
+            idx,
+            f"RM {max_val:.2f}",
+            va="center",
+            ha="left",
+            fontsize=8,
+            color="#1E293B",
+        )
+        # Label gap above the midpoint of each connecting line
+        mid_x = (min_val + max_val) / 2
+        ax.text(
+            mid_x,
+            idx + 0.18,
+            f"Gap: RM {gap_val:.2f}",
+            va="bottom",
+            ha="center",
+            fontsize=7.5,
+            fontweight="bold",
+            color="#334155",
+        )
+
+    # ## 4. Format axes, limits, and legend cleanly
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(ranked["district_clean"])
+    ax.set_xlabel("Total 5-item grocery basket cost (RM)")
+    ax.set_ylabel("District (Kedah)")
+    ax.set_xlim(x_min_all - (x_span * 0.22), x_max_all + (x_span * 0.22))
+    ax.set_ylim(-0.6, len(ranked) - 0.3)
+    ax.legend(loc="lower right", frameon=True)
+
+    fig.tight_layout()
     return fig
 
-
-def plot_change_distribution(changes: pd.DataFrame, fuel: str) -> plt.Figure:
-    """Distribution (owner: <name>): sizes of one fuel's price changes, leaving out weeks with no change."""
-    moved = changes.loc[(changes["fuel"] == fuel) & (changes["direction"] != "no change"), "change_sen"]
-    bins = np.arange(moved.min() - 0.5, moved.max() + 1.5)  # one bar per whole sen
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.hist(moved, bins=bins, color=COLOURS[fuel], edgecolor="white")
-    ax.axvline(0, color="black", linewidth=1)  # rises to the right, falls to the left
-    ax.set_xlabel(f"Change in the {fuel} price at one announcement (sen per litre)")
-    ax.set_ylabel("Number of announcements")
-    return fig
+district_summary = pd.read_csv("outputs/tables/district_basket_summary.csv")
+fig5 = plot_district_price_gap(district_summary)
+save_figure(fig5, Path("outputs/figures/district_premise_price_gap.png"), dpi=200)
