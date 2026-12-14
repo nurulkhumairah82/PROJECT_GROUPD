@@ -1,7 +1,7 @@
 ---
-title: "Malaysian pump prices, 2017 to 2026"
-subtitle: "EXAMPLE: three graphs for a household planning its fuel budget"
-author: "EXAMPLE: replace with your title and team ID"
+title: "Kedah Student Grocery Price Benchmark, June to August 2026"
+subtitle: "Comparing staple food prices across retail formats and districts for university students"
+author: "Group D (STISK2023)"
 format:
   html:
     embed-resources: true
@@ -13,80 +13,161 @@ jupyter: python3
 
 ```{python}
 #| include: false
-# OPTION B: GRAPH PAGE. If your team chose dashboard.qmd instead, delete this file,
-# and set PRODUCT = "graphs.qmd" in src/config.py if you keep this one.
-# Run `python run_all.py` first. This page reads the processed data and calls the same
-# analysis and graph functions as run_all.py, so it always agrees with outputs/.
+# OPTION B: GRAPH PAGE (PRODUCT = "graphs.qmd" in src/config.py).
+# Run `python run_all.py` first so processed data and summary tables match outputs/.
 import json
 import sys
 from pathlib import Path
+import pandas as pd
 
-sys.path.insert(0, str(Path.cwd().parent))  # the project folder, so that `src` can be imported
+ROOT = Path.cwd() if (Path.cwd() / "src").exists() else Path.cwd().parent
+sys.path.insert(0, str(ROOT))  # project folder, so that `src` can be imported
 
-from src import analyse, clean, config
+from src import clean, config
 from src import visualise as vz
 
 prices = clean.read_processed()
-changes = analyse.weekly_changes(prices)
-frequency = analyse.change_frequency(changes)
-size = analyse.change_size(changes)
-numbers = analyse.headline(prices)
-corr = analyse.change_correlation(changes, "RON97", "Diesel (Peninsular)")
-source = json.loads((config.RAW_DIR / "MANIFEST.json").read_text(encoding="utf-8"))["files"]["fuelprice.csv"]
 
+# ==============================================================================
+# ROLE 1 (Nurul Khumairah - Data Lead): Graph 1 & Data Provenance Variables
+# ==============================================================================
+g1_path = ROOT / "outputs/tables/premise_item_summary.csv"
+if g1_path.exists():
+    premise_summary = pd.read_csv(g1_path)
+else:
+    premise_summary = (
+        prices.groupby(["item_code", "item", "unit", "premise_type"], observed=False)["price"]
+        .agg(median_rm="median", observations="count")
+        .reset_index()
+        .rename(columns={"item": "item_clean"})
+    )
 
-def words(items: list[str]) -> str:
-    """['a', 'b', 'c'] -> 'a, b and c'."""
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+premise_summary["premise_type"] = premise_summary["premise_type"].astype(str).str.strip().str.upper()
+item_col = "item_clean" if "item_clean" in premise_summary.columns else "item"
+piv_g1 = premise_summary.pivot(index=item_col, columns="premise_type", values="median_rm")
 
+# Provenance metadata from data/raw/MANIFEST.json
+manifest = json.loads((config.RAW_DIR / "MANIFEST.json").read_text(encoding="utf-8"))
+files_node = manifest.get("files", {})
+first_raw = files_node[0] if isinstance(files_node, list) else next(iter(files_node.values()))
+publisher = str(first_raw.get("publisher", "Ministry of Domestic Trade and Cost of Living (KPDN) via data.gov.my"))
+licence = str(first_raw.get("licence", "CC BY 4.0 (Open Data Malaysia)"))
+downloaded_date = str(first_raw.get("downloaded_date", first_raw.get("downloaded_at_utc", "")[:10]))
 
-# Every number in the text is made here, as a string. Use f-strings: a bare NumPy
-# number would appear on the page as np.float64(...).
-latest_year = int(frequency.index.max())
-pct_latest = {fuel: f"{frequency.loc[latest_year, fuel]:.0f}%" for fuel in config.MAIN_FUELS}
-fixed_years = words([str(year) for year in frequency.index if frequency.loc[year, "RON95"] == 0])
-ron97_busy_years = int((frequency["RON97"] > 50).sum())
-ron97 = size.loc["RON97"]
-ron97_moves = changes[(changes["fuel"] == "RON97") & (changes["direction"] != "no change")]
-within_10 = f"{(ron97_moves['change_sen'].abs() <= 10).mean() * 100:.0f}%"
+# Formatted strings for prose (no bare NumPy scalars)
+n_obs = f"{len(prices):,}"
+n_districts = str(prices["district"].nunique())
+price_min = f"RM {prices['price'].min():.2f}"
+price_max = f"RM {prices['price'].max():.2f}"
+
+premise_avg = piv_g1.mean(axis=0).dropna().sort_values()
+cheapest_premise = premise_avg.index[0].title()
+priciest_premise = premise_avg.index[-1].title()
+
+item_spreads = (piv_g1.max(axis=1) - piv_g1.min(axis=1)).dropna().sort_values(ascending=False)
+raw_top_item = item_spreads.index[0]
+top_spread_item = str(raw_top_item).title()
+top_spread_rm = f"RM {item_spreads.iloc[0]:.2f}"
+top_spread_low_store = piv_g1.loc[raw_top_item].idxmin().title()
+top_spread_low_rm = f"RM {piv_g1.loc[raw_top_item].min():.2f}"
+top_spread_high_store = piv_g1.loc[raw_top_item].idxmax().title()
+top_spread_high_rm = f"RM {piv_g1.loc[raw_top_item].max():.2f}"
+
+# ==============================================================================
+# ROLE 2 (Nur Naajiya - Cleaning Lead): Add Graph 2 summary variables here
+# ==============================================================================
+
+# ==============================================================================
+# ROLE 3 (Siti Nurin Saffiyah - Analysis Lead): Add Graph 3 trend variables here
+# ==============================================================================
+
+# ==============================================================================
+# ROLE 4 (Nur Dayana Anis - Visualisation Lead): Add Graph 4 ranking variables here
+# ==============================================================================
+
+# ==============================================================================
+# ROLE 5 (Nurul Najwa - Report/QA Lead): Add Graph 5 price-gap variables here
+# ==============================================================================
 ```
 
-**Who this is for.** A household deciding how much to set aside for fuel each month, who wants to know how often pump prices move and by how much. Prices below were announced on `{python} numbers["latest_date"]`: RON95 `{python} numbers["RON95"]` a litre (`{python} numbers["RON95 (BUDI 95)"]` for drivers eligible for BUDI 95), RON97 `{python} numbers["RON97"]` and diesel `{python} numbers["Diesel (Peninsular)"]`.
+**Who this is for.** University students in Kedah planning a monthly grocery budget, who want to know which store format offers the lowest staple prices and which districts have the cheapest basket costs. Across `{python} n_obs` Kedah price records from June to August 2026 (`{python} price_min` to `{python} price_max`), **`{python} cheapest_premise`** outlets offer the lowest average median staple prices *(Role 4/5: insert cheapest vs. priciest district basket summary here)*.
 
-## Prices were held flat for years, then began moving most weeks
+---
+
+# Section 1: Premise Type & Timing Analysis (Research Question 1)
+
+## `{python} cheapest_premise` outlets offer lower median prices than `{python} priciest_premise` stores
 
 ```{python}
-#| label: fig-trend
-#| fig-cap: "Price per litre at each weekly announcement. Source: Ministry of Finance via data.gov.my (CC BY 4.0)."
-#| fig-alt: "Step lines of four fuel prices from 2017 to 2026. RON95 and diesel stay flat for long periods, RON97 moves more often, all three rise steeply in 2026, and the BUDI 95 price is a flat line from late 2025."
-# Assign the figure to a name (fig = ...). Quarto then shows it once.
-fig = vz.plot_price_trend(prices)
+#| label: fig-premise-median
+#| fig-cap: "Median retail price (RM) of five student grocery staples by premise type in Kedah, June–August 2026. Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
+#| fig-alt: "Grouped bar chart comparing median retail prices in Ringgit Malaysia across Pasar Basah, Mini Market, Supermarket, and Hypermarket for five student staple items in Kedah."
+# Role 1 (Nurul Khumairah): Assign Figure to `fig` so Quarto renders it once.
+fig = vz.plot_premise_item_median(premise_summary)
 ```
 
-RON95 did not change at all in `{python} fixed_years`. RON97 changed at more than half of the announcements in `{python} str(ron97_busy_years)` of `{python} str(len(frequency))` years (@fig-frequency).
+Across `{python} n_obs` observations in Kedah's `{python} n_districts` districts, **`{python} cheapest_premise`** stores achieve the lowest overall median prices across the five student staples compared with **`{python} priciest_premise`** outlets (@fig-premise-median). The widest format gap appears in **`{python} top_spread_item`**, where median prices differ by **`{python} top_spread_rm`** between `{python} top_spread_low_store` (`{python} top_spread_low_rm`) and `{python} top_spread_high_store` (`{python} top_spread_high_rm`).
 
-## How often did the price change each year?
+---
+
+## [ROLE 2 — Nur Naajiya: Finding-based heading for Graph 2 (Fresh Staple Price Spread)]
 
 ```{python}
-#| label: fig-frequency
-#| fig-cap: "Percentage of announcements in each year at which the price changed. The first and latest years are part-years."
-#| fig-alt: "Grouped bar chart of the percentage of announcements with a price change, by year, for RON95, RON97 and diesel."
-fig = vz.plot_change_frequency(frequency)
+#| label: fig-fresh-spread
+#| fig-cap: "[ROLE 2: Caption describing boxplot spread & source]"
+#| fig-alt: "[ROLE 2: Alt text describing the 3-panel boxplot across premise types]"
+# ROLE 2 START: Call your Graph 2 function and assign to `fig`
+# fig = vz.plot_graph2_staples_boxplot(prices)
 ```
 
-In `{python} str(latest_year)` so far, the price changed at `{python} pct_latest["RON95"]` of announcements for RON95, `{python} pct_latest["RON97"]` for RON97 and `{python} pct_latest["Diesel (Peninsular)"]` for diesel. A household can no longer assume that this week's price will hold next week.
+*[ROLE 2 — Nur Naajiya: Write 1–2 sentences answering which premise type keeps fresh item prices most consistent, using code-formatted IQR strings from the top chunk.]*
 
-## Most changes are small, but a few are large
+---
+
+## [ROLE 3 — Siti Nurin Saffiyah: Finding-based heading for Graph 3 (Weekday vs. Weekend Trend)]
 
 ```{python}
-#| label: fig-size
-#| fig-cap: "Size of each change in the RON97 price, in sen per litre. Announcements with no change are left out."
-#| fig-alt: "Histogram of RON97 price changes in sen per litre. Most changes are within 10 sen either way, with a few much larger rises and falls."
-fig = vz.plot_change_distribution(changes, "RON97")
+#| label: fig-weekly-trend
+#| fig-cap: "[ROLE 3: Caption describing 3-month weekday vs. weekend trend & source]"
+#| fig-alt: "[ROLE 3: Alt text describing the multi-line weekly basket cost chart]"
+# ROLE 3 START: Load weekday_weekend_trend.csv in the top chunk, then call:
+# fig = vz.plot_three_month_price_trend(trend_df)
 ```
 
-`{python} within_10` of RON97 changes were within 10 sen either way (median `{python} f"{ron97['median_size_sen']:.0f}"` sen), but single changes ranged from `{python} f"{ron97['largest_fall_sen']:+.0f}"` to `{python} f"{ron97['largest_rise_sen']:+.0f}"` sen. RON97 and diesel changes have a `{python} analyse.describe_strength(corr["r"])` correlation (r = `{python} f"{corr['r']:.2f}"`), so they tend to move together; the data do not show why.
+*[ROLE 3 — Siti Nurin Saffiyah: Write 1–2 sentences explaining how prices move from June to August 2026 and whether weekends differ from weekdays, using code-formatted strings.]*
+
+---
+
+# Section 2: District Basket & Price Gap Analysis (Research Question 2)
+
+## [ROLE 4 — Nur Dayana Anis: Finding-based heading for Graph 4 (District Basket Ranking)]
+
+```{python}
+#| label: fig-district-ranking
+#| fig-cap: "[ROLE 4: Caption describing median 5-item basket cost across 11 Kedah districts & source]"
+#| fig-alt: "[ROLE 4: Alt text describing the horizontal ranked bar chart of Kedah districts]"
+# ROLE 4 START: Load district_basket_summary.csv in the top chunk, then call:
+# fig = vz.plot_district_basket_ranking(district_summary)
+```
+
+*[ROLE 4 — Nur Dayana Anis: Write 1–2 sentences comparing the cheapest and most expensive districts in Kedah using code-formatted RM values.]*
+
+---
+
+## [ROLE 5 — Nurul Najwa: Finding-based heading for Graph 5 (Within-District Store Price Gap)]
+
+```{python}
+#| label: fig-district-gap
+#| fig-cap: "[ROLE 5: Caption describing cheapest vs. most expensive store basket gap by district & source]"
+#| fig-alt: "[ROLE 5: Alt text describing the dumbbell chart of min and max store basket costs per district]"
+# ROLE 5 START: Reuse district_summary from the top chunk, then call:
+# fig = vz.plot_district_price_gap(district_summary)
+```
+
+*[ROLE 5 — Nurul Najwa: Write 1–2 sentences highlighting how wide the within-district store price gap is and where students save the most by comparing stores.]*
+
+---
 
 ## About the data
 
-Weekly retail fuel prices, `{python} source["publisher"]`, licence `{python} source["licence"]`, downloaded on `{python} source["retrieved_at_utc"][:10]` from the [data.gov.my catalogue](https://data.gov.my/data-catalogue/fuelprice). These are announced pump prices, not what drivers paid. The data card in `docs/` lists every check, cleaning decision and limitation.
+Daily retail price observations (`{python} n_obs` cleaned Kedah records across `{python} n_districts` districts, 5 student grocery staples, and 4 retail premise types), `{python} publisher`, licence `{python} licence`, downloaded on `{python} downloaded_date` from the [data.gov.my catalogue](https://data.gov.my/data-catalogue/pricecatcher). Prices reflect daily KPDN store inspections from 1 June to 31 August 2026 rather than actual checkout receipts. The data card in `docs/data_card.md` lists every check, cleaning decision, and limitation.
