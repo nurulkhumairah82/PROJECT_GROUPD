@@ -1,9 +1,3 @@
-"""Paths and settings shared by every module.
-
-Keep the folder paths as they are. Change the settings under "Your project" for your data.
-Everything marked EXAMPLE belongs to the fuel-price example and should be replaced.
-"""
-
 from pathlib import Path
 
 # Folders (relative to the project folder, so the project runs on any computer)
@@ -15,7 +9,7 @@ FIGURES_DIR = ROOT / "outputs" / "figures"
 PRODUCT_DIR = ROOT / "product"
 
 
-PRODUCT = "dashboard.qmd"  # "dashboard.qmd" (Option A) or "graphs.qmd" (Option B); delete the other file
+PRODUCT = "graphs.qmd"  # "dashboard.qmd" (Option A) or "graphs.qmd" (Option B);
 
 #Raw input files inside data/raw
 RAW_MONTHLY_FILES = [
