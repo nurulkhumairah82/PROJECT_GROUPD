@@ -8,7 +8,13 @@ True or False. run_all.py stops immediately if any check fails.
 """
 
 from pathlib import Path
+import sys
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from src import config
 
 
@@ -25,16 +31,32 @@ def check_raw(
     raw_item: pd.DataFrame,
 ) -> dict[str, bool]:
     """Run mandatory True/False checks on raw PriceCatcher datasets."""
+    price_cols = set(raw_prices.columns.str.strip().str.lower())
+    premise_cols = set(raw_premise.columns.str.strip().str.lower())
+    item_cols = set(raw_item.columns.str.strip().str.lower())
+
     parsed_dates = pd.to_datetime(raw_prices["date"], errors="coerce")
-    target_item_codes = {1, 1111, 904, 266, 131}
-    clean_states = raw_premise["state"].dropna().astype(str).str.strip()
+    target_item_codes = set(getattr(config, "TARGET_ITEM_CODES", [1, 131, 266, 904, 1111]))
+    target_premises = set(
+        getattr(config, "PREMISE_TYPES", ["HYPERMARKET", "SUPERMARKET", "MINI MARKET", "PASAR BASAH"])
+    )
+
+    clean_states = raw_premise["state"].fillna("").astype(str).str.strip()
+    kedah_premises = (
+        raw_premise.loc[clean_states == "Kedah", "premise_type"]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        .replace({"PASAR RAYA / SUPERMARKET": "SUPERMARKET", "PASAR MINI": "MINI MARKET"})
+    )
 
     checks = {
-        # 1. All required columns exist across the 3 tables
+        # 1. All required columns exist across the 3 raw tables
         "required_columns_exist": (
-            {"date", "premise_code", "item_code", "price"}.issubset(raw_prices.columns)
-            and {"premise_code", "premise_type", "state", "district"}.issubset(raw_premise.columns)
-            and {"item_code", "item", "unit", "item_group", "item_category"}.issubset(raw_item.columns)
+            {"date", "premise_code", "item_code", "price"}.issubset(price_cols)
+            and {"premise_code", "premise", "premise_type", "state", "district"}.issubset(premise_cols)
+            and {"item_code", "item", "unit", "item_group", "item_category"}.issubset(item_cols)
         ),
         # 2. Combined 3-month dataset has at least 500 rows
         "minimum_row_count": len(raw_prices) >= 500,
@@ -57,13 +79,17 @@ def check_raw(
             "Kedah" in set(clean_states)
             and target_item_codes.issubset(set(raw_item["item_code"].dropna()))
         ),
+        # 8. All 4 target retail premise types exist for Kedah
+        "kedah_premise_types_present": bool(
+            target_premises.issubset(set(kedah_premises))
+        ),
     }
     stop_if_failed(checks)
     return checks
 
 
 if __name__ == "__main__":
-    raw_dir = getattr(config, "RAW_DIR", Path("data/raw"))
+    raw_dir = getattr(config, "RAW_DIR", ROOT / "data" / "raw")
     monthly_files = getattr(
         config,
         "RAW_MONTHLY_FILES",
