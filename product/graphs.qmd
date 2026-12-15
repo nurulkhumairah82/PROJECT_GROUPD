@@ -76,11 +76,52 @@ top_spread_high_rm = f"RM {piv_g1.loc[raw_top_item].max():.2f}"
 # ==============================================================================
 # ROLE 2 (Nur Naajiya - Cleaning Lead): Add Graph 2 summary variables here
 # ==============================================================================
-
+r2_item_col = "item_clean" if "item_clean" in prices.columns else "item"
+iqr_by_premise_item = (
+    prices.groupby(["premise_type", r2_item_col], observed=False)["price"]
+    .apply(lambda s: s.quantile(0.75) - s.quantile(0.25))
+    .reset_index(name="iqr_rm")
+)
+premise_mean_iqr = (
+    iqr_by_premise_item.groupby("premise_type", observed=False)["iqr_rm"]
+    .mean()
+    .dropna()
+    .sort_values()
+)
+most_consistent_premise = str(premise_mean_iqr.index[0]).title()
+lowest_avg_iqr_rm = f"RM {premise_mean_iqr.iloc[0]:.2f}"
+widest_spread_premise = str(premise_mean_iqr.index[-1]).title()
+highest_avg_iqr_rm = f"RM {premise_mean_iqr.iloc[-1]:.2f}"
 # ==============================================================================
 # ROLE 3 (Siti Nurin Saffiyah - Analysis Lead): Add Graph 3 trend variables here
 # ==============================================================================
+g3_path = ROOT / "outputs/tables/weekday_weekend_trend.csv"
+trend_df = pd.read_csv(g3_path)
+trend_df["week_start"] = pd.to_datetime(trend_df["week_start"])
+weekly_basket_g3 = (
+    trend_df.groupby(["week_start", "is_weekend"], as_index=False)["median_price_rm"]
+    .sum()
+    .sort_values("week_start")
+)
+wkday_series = weekly_basket_g3[weekly_basket_g3["is_weekend"] == "Weekday"].reset_index(drop=True)
+wkend_series = weekly_basket_g3[weekly_basket_g3["is_weekend"] == "Weekend"].reset_index(drop=True)
 
+wkday_avg_rm = f"RM {wkday_series['median_price_rm'].mean():.2f}"
+wkend_avg_rm = f"RM {wkend_series['median_price_rm'].mean():.2f}"
+wk_diff_val = abs(wkend_series["median_price_rm"].mean() - wkday_series["median_price_rm"].mean())
+wk_diff_rm = f"RM {wk_diff_val:.2f}"
+
+jun_start_rm = f"RM {wkday_series.loc[0, 'median_price_rm']:.2f}"
+aug_end_rm = f"RM {wkday_series.loc[len(wkday_series) - 1, 'median_price_rm']:.2f}"
+trend_direction = (
+    "remained stable"
+    if abs(wkday_series.loc[len(wkday_series) - 1, "median_price_rm"] - wkday_series.loc[0, "median_price_rm"]) < 1.0
+    else (
+        "edged upward"
+        if wkday_series.loc[len(wkday_series) - 1, "median_price_rm"] > wkday_series.loc[0, "median_price_rm"]
+        else "eased downward"
+    )
+)
 # ==============================================================================
 # ROLE 4 (Nur Dayana Anis - Visualisation Lead): Graph 4 ranking variables
 # ==============================================================================
@@ -114,9 +155,33 @@ else:
     partial_note = ""
 
 # ==============================================================================
-# ROLE 5 (Nurul Najwa - Report/QA Lead): Add Graph 5 price-gap variables here
+# ROLE 5 (Nurul Najwa - Report/QA Lead): Graph 5 price-gap variables
 # ==============================================================================
+
+min_col = next(c for c in district_summary.columns if "min" in c.lower())
+max_col = next(c for c in district_summary.columns if "max" in c.lower())
+gap_candidates = [c for c in district_summary.columns if "gap" in c.lower() or "spread" in c.lower() or "diff" in c.lower()]
+
+df_gap = district_summary.copy()
+if gap_candidates:
+    gap_col = gap_candidates[0]
+else:
+    gap_col = "calc_gap_rm"
+    df_gap[gap_col] = df_gap[max_col] - df_gap[min_col]
+
+gap_ranked = df_gap.sort_values(gap_col, ascending=False).reset_index(drop=True)
+top_gap_dist = str(gap_ranked.loc[0, "district_clean"])
+top_gap_rm = f"RM {gap_ranked.loc[0, gap_col]:.2f}"
+top_gap_min_rm = f"RM {gap_ranked.loc[0, min_col]:.2f}"
+top_gap_max_rm = f"RM {gap_ranked.loc[0, max_col]:.2f}"
+
+second_gap_dist = str(gap_ranked.loc[1, "district_clean"])
+second_gap_rm = f"RM {gap_ranked.loc[1, gap_col]:.2f}"
+
+low_gap_dist = str(gap_ranked.loc[len(gap_ranked) - 1, "district_clean"])
+low_gap_rm = f"RM {gap_ranked.loc[len(gap_ranked) - 1, gap_col]:.2f}"
 ```
+
 **Who this is for.** University students in Kedah planning a monthly grocery budget, who want to know which store format offers the lowest staple prices and which districts have the cheapest basket costs. Across `{python} n_obs` Kedah price records from June to August 2026 (`{python} price_min` to `{python} price_max`), **`{python} cheapest_premise`** outlets offer the lowest average median staple prices, while **`{python} cheapest_dist`** (`{python} cheapest_dist_rm`) records the lowest median district basket cost compared with **`{python} priciest_dist`** (`{python} priciest_dist_rm`).
 
 ---
@@ -137,31 +202,34 @@ Across `{python} n_obs` observations in Kedah's `{python} n_districts` districts
 
 ---
 
-## [ROLE 2 — Nur Naajiya: Finding-based heading for Graph 2 (Fresh Staple Price Spread)]
+
+## `{python} most_consistent_premise` outlets keep staple prices most consistent across Kedah
 
 ```{python}
 #| label: fig-fresh-spread
-#| fig-cap: "[ROLE 2: Caption describing boxplot spread & source]"
-#| fig-alt: "[ROLE 2: Alt text describing the 3-panel boxplot across premise types]"
-# ROLE 2 START: Call your Graph 2 function and assign to `fig`
-# fig = vz.plot_graph2_staples_boxplot(prices)
+#| fig-cap: "Retail price distribution and interquartile spread (RM) of student grocery staples across premise types in Kedah, June–August 2026. Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
+#| fig-alt: "Multi-panel boxplot comparing the retail price spread in Ringgit Malaysia across Pasar Basah, Mini Market, Supermarket, and Hypermarket for student staple items in Kedah."
+# ROLE 2 (Nur Naajiya): Call Graph 2 function and assign to `fig`
+fig = vz.plot_graph2_staples_boxplot(prices)
+
 ```
 
-*[ROLE 2 — Nur Naajiya: Write 1–2 sentences answering which premise type keeps fresh item prices most consistent, using code-formatted IQR strings from the top chunk.]*
+Comparing price dispersion across retail formats shows that **`{python} most_consistent_premise`** outlets maintain the tightest price consistency with an average interquartile range (IQR) of **`{python} lowest_avg_iqr_rm`**, whereas **`{python} widest_spread_premise`** stores exhibit the widest price variability at **`{python} highest_avg_iqr_rm`** (@fig-fresh-spread). For students on a strict budget, shopping at `{python} most_consistent_premise` formats reduces the risk of unexpected price spikes between outlets.
 
 ---
 
-## [ROLE 3 — Siti Nurin Saffiyah: Finding-based heading for Graph 3 (Weekday vs. Weekend Trend)]
+
+## Weekly basket costs `{python} trend_direction` from June to August 2026 with minimal weekday–weekend difference
 
 ```{python}
 #| label: fig-weekly-trend
-#| fig-cap: "[ROLE 3: Caption describing 3-month weekday vs. weekend trend & source]"
-#| fig-alt: "[ROLE 3: Alt text describing the multi-line weekly basket cost chart]"
-# ROLE 3 START: Load weekday_weekend_trend.csv in the top chunk, then call:
-# fig = vz.plot_three_month_price_trend(trend_df)
+#| fig-cap: "Weekly total median grocery basket cost (RM) comparing weekdays and weekends in Kedah, June–August 2026. Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
+#| fig-alt: "Multi-line time-series chart tracking weekly median grocery basket cost in Ringgit Malaysia for weekdays versus weekends across 13 weeks from June to August 2026."
+# ROLE 3 (Siti Nurin Saffiyah): Call Graph 3 function and assign to `fig`
+fig = vz.plot_three_month_price_trend(trend_df)
 ```
 
-*[ROLE 3 — Siti Nurin Saffiyah: Write 1–2 sentences explaining how prices move from June to August 2026 and whether weekends differ from weekdays, using code-formatted strings.]*
+From early June (`{python} jun_start_rm`) to late August 2026 (`{python} aug_end_rm`), weekly median basket costs **`{python} trend_direction`**, showing no sharp mid-semester inflation spikes (@fig-weekly-trend). Furthermore, average basket costs on weekdays (**`{python} wkday_avg_rm`**) and weekends (**`{python} wkend_avg_rm`**) differ by only **`{python} wk_diff_rm`**, meaning students can shop on whichever day suits their class schedule without paying a weekend premium.
 
 ---
 
@@ -177,17 +245,19 @@ Across `{python} n_obs` observations in Kedah's `{python} n_districts` districts
 fig = vz.plot_district_basket_ranking(district_summary)
 ```
 Among districts with complete 5-item coverage, **Baling** records the lowest median basket cost (**RM 89.09**) while **Langkawi** is the highest (**RM 100.50**), whereas **Pokok Sena** (**RM 57.10**, in green) only covers 4 of the 5 staple items (@fig-district-ranking).
-## [ROLE 5 — Nurul Najwa: Finding-based heading for Graph 5 (Within-District Store Price Gap)]
+
+
+## Within-district store choice creates up to `{python} top_gap_rm` in basket price gaps
 
 ```{python}
 #| label: fig-district-gap
-#| fig-cap: "[ROLE 5: Caption describing cheapest vs. most expensive store basket gap by district & source]"
-#| fig-alt: "[ROLE 5: Alt text describing the dumbbell chart of min and max store basket costs per district]"
-# ROLE 5 START: Reuse district_summary from the top chunk, then call:
-# fig = vz.plot_district_price_gap(district_summary)
+#| fig-cap: "Cheapest versus most expensive store grocery basket cost (RM) within each Kedah district, June–August 2026. Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
+#| fig-alt: "Dumbbell chart comparing the cheapest and most expensive store grocery basket costs in Ringgit Malaysia across 11 districts in Kedah, showing the largest price gap in Langkawi and the smallest in Pokok Sena."
+# ROLE 5 (Nurul Najwa): Reuse district_summary from the top chunk and assign to `fig`
+fig = vz.plot_district_price_gap(district_summary)
 ```
 
-*[ROLE 5 — Nurul Najwa: Write 1–2 sentences highlighting how wide the within-district store price gap is and where students save the most by comparing stores.]*
+Comparing individual premises within the same district reveals substantial savings for students who shop selectively, led by **`{python} top_gap_dist`** with a **`{python} top_gap_rm`** gap between its cheapest store (`{python} top_gap_min_rm`) and most expensive store (`{python} top_gap_max_rm`), followed by **`{python} second_gap_dist`** at **`{python} second_gap_rm`** (@fig-district-gap). Even in **`{python} low_gap_dist`**, which records the narrowest spread at **`{python} low_gap_rm`**, store selection still substantially reduces total grocery spending.
 
 ---
 
