@@ -6,18 +6,23 @@ Reviewer: Nur Dayana Anis Binti Azhar (311279, Role 4).
 
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from src import config
 
 STAPLE_ITEMS = [
     "AYAM BERSIH - STANDARD",
     "TELUR AYAM GRED C",
-    "BERAS SUPER CAP RAMBUTAN",
+    "BERAS SUPER CAP RAMBUTAN 5% (IMPORT)",
     "MINYAK MASAK TULEN CAP SERI MURNI",
-    "BAWANG KECIL MERAH ROSE",
+    "BAWANG KECIL MERAH ROSE IMPORT (INDIA)",
 ]
 
 
@@ -180,8 +185,10 @@ def save_outputs(df: pd.DataFrame, tables_dir: Path = config.TABLES_DIR) -> dict
         "district_basket_summary": t_dist,
     }
 
+
 if __name__ == "__main__":
     from src import clean
+
     df_clean = clean.read_processed()
     save_outputs(df_clean)
     print(f"Saved all analysis tables and headline.json to {config.TABLES_DIR}")
