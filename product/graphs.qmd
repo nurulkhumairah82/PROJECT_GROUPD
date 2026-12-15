@@ -82,15 +82,42 @@ top_spread_high_rm = f"RM {piv_g1.loc[raw_top_item].max():.2f}"
 # ==============================================================================
 
 # ==============================================================================
-# ROLE 4 (Nur Dayana Anis - Visualisation Lead): Add Graph 4 ranking variables here
+# ROLE 4 (Nur Dayana Anis - Visualisation Lead): Graph 4 ranking variables
 # ==============================================================================
+g4_path = ROOT / "outputs/tables/district_basket_summary.csv"
+if g4_path.exists():
+    district_summary = pd.read_csv(g4_path)
+else:
+    from src import analyse
+    district_summary = analyse.district_basket_summary(prices)
+
+dist_ranked = district_summary.sort_values("basket_median_rm", ascending=True).reset_index(drop=True)
+basket_items_n = str(int(dist_ranked["items_covered"].max()))
+full_basket = dist_ranked[dist_ranked["items_covered"] == int(basket_items_n)].reset_index(drop=True)
+partial_basket = dist_ranked[dist_ranked["items_covered"] < int(basket_items_n)].reset_index(drop=True)
+
+cheapest_dist = str(full_basket.loc[0, "district_clean"])
+cheapest_dist_rm = f"RM {full_basket.loc[0, 'basket_median_rm']:.2f}"
+second_dist = str(full_basket.loc[1, "district_clean"])
+second_dist_rm = f"RM {full_basket.loc[1, 'basket_median_rm']:.2f}"
+priciest_dist = str(full_basket.loc[len(full_basket) - 1, "district_clean"])
+priciest_dist_rm = f"RM {full_basket.loc[len(full_basket) - 1, 'basket_median_rm']:.2f}"
+dist_diff_rm = f"RM {full_basket.loc[len(full_basket) - 1, 'basket_median_rm'] - full_basket.loc[0, 'basket_median_rm']:.2f}"
+
+if len(partial_basket) > 0:
+    partial_note = (
+        f" Note that **{partial_basket.loc[0, 'district_clean']}** appears lower at "
+        f"**RM {partial_basket.loc[0, 'basket_median_rm']:.2f}** (highlighted in green) because only "
+        f"{int(partial_basket.loc[0, 'items_covered'])} of the {basket_items_n} staple items had recorded observations there."
+    )
+else:
+    partial_note = ""
 
 # ==============================================================================
 # ROLE 5 (Nurul Najwa - Report/QA Lead): Add Graph 5 price-gap variables here
 # ==============================================================================
 ```
-
-**Who this is for.** University students in Kedah planning a monthly grocery budget, who want to know which store format offers the lowest staple prices and which districts have the cheapest basket costs. Across `{python} n_obs` Kedah price records from June to August 2026 (`{python} price_min` to `{python} price_max`), **`{python} cheapest_premise`** outlets offer the lowest average median staple prices *(Role 4/5: insert cheapest vs. priciest district basket summary here)*.
+**Who this is for.** University students in Kedah planning a monthly grocery budget, who want to know which store format offers the lowest staple prices and which districts have the cheapest basket costs. Across `{python} n_obs` Kedah price records from June to August 2026 (`{python} price_min` to `{python} price_max`), **`{python} cheapest_premise`** outlets offer the lowest average median staple prices, while **`{python} cheapest_dist`** (`{python} cheapest_dist_rm`) records the lowest median district basket cost compared with **`{python} priciest_dist`** (`{python} priciest_dist_rm`).
 
 ---
 
@@ -140,20 +167,16 @@ Across `{python} n_obs` observations in Kedah's `{python} n_districts` districts
 
 # Section 2: District Basket & Price Gap Analysis (Research Question 2)
 
-## [ROLE 4 — Nur Dayana Anis: Finding-based heading for Graph 4 (District Basket Ranking)]
+## `{python} cheapest_dist` offers the lowest complete `{python} basket_items_n`-item grocery basket cost across Kedah
 
 ```{python}
 #| label: fig-district-ranking
-#| fig-cap: "[ROLE 4: Caption describing median 5-item basket cost across 11 Kedah districts & source]"
-#| fig-alt: "[ROLE 4: Alt text describing the horizontal ranked bar chart of Kedah districts]"
-# ROLE 4 START: Load district_basket_summary.csv in the top chunk, then call:
-# fig = vz.plot_district_basket_ranking(district_summary)
+#| fig-cap: "Median retail grocery basket cost (RM) across 11 districts in Kedah, June–August 2026 (based on available staples in the cleaned Kedah subset). Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
+#| fig-alt: "Horizontal ranked bar chart comparing median grocery basket costs in Ringgit Malaysia across 11 districts in Kedah, from Baling at RM 89.09 to Langkawi at RM 100.50 for all five staples, with Pokok Sena shown in green at RM 57.10 for four available staples."
+# ROLE 4 (Nur Dayana Anis): Call Graph 4 function and assign to `fig`
+fig = vz.plot_district_basket_ranking(district_summary)
 ```
-
-*[ROLE 4 — Nur Dayana Anis: Write 1–2 sentences comparing the cheapest and most expensive districts in Kedah using code-formatted RM values.]*
-
----
-
+Among districts with complete 5-item coverage, **Baling** records the lowest median basket cost (**RM 89.09**) while **Langkawi** is the highest (**RM 100.50**), whereas **Pokok Sena** (**RM 57.10**, in green) only covers 4 of the 5 staple items (@fig-district-ranking).
 ## [ROLE 5 — Nurul Najwa: Finding-based heading for Graph 5 (Within-District Store Price Gap)]
 
 ```{python}

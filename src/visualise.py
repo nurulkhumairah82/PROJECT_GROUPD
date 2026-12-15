@@ -35,11 +35,10 @@ def save_figure(fig: plt.Figure, path: Path, dpi: int = 200) -> Path:
 # ## Input table: outputs/tables/premise_item_summary.csv -> outputs/figures/
 # ## -------------------------------------------------------------------------
 def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
-    """Comparison (owner: Nurul Khumairah): median price (RM) of 5 student staples across Kedah retail premise types."""
+    """Comparison (owner: Nurul Khumairah): median price (RM) of student staples across Kedah retail premise types."""
     df = premise_summary.copy()
     df["premise_type"] = df["premise_type"].astype(str).str.strip().str.upper()
 
-    # Detect median column name from analyse.py output
     med_col = next(
         (c for c in ["median_rm", "median_price_rm", "median_price", "median"] if c in df.columns),
         None,
@@ -57,7 +56,6 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
         "HYPERMARKET": "Hypermarket",
     }
 
-    # 1. Order items from lowest to highest overall median price and format X-axis labels cleanly
     item_col = "item_clean" if "item_clean" in df.columns else "item"
     item_order = (
         df.groupby(item_col, observed=False)[med_col]
@@ -72,7 +70,6 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
         .reindex(index=item_order, columns=premise_order)
     )
 
-    # 2. Build grouped bar chart using shared colorblind-safe PALETTE (no title inside figure)
     fig, ax = plt.subplots(figsize=(10.5, 5.4))
     x = np.arange(len(item_order))
     group_width = 0.78
@@ -92,7 +89,6 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
             linewidth=0.7,
         )
 
-        # Direct RM value labels above populated bars
         for bar, val in zip(bars, vals):
             if np.isfinite(val):
                 ax.text(
@@ -107,7 +103,6 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
                     rotation=90 if val < 12 else 0,
                 )
 
-    # 3. Label axes clearly with units (RM) and leave headroom for rotated value labels
     ax.set_xticks(x)
     ax.set_xticklabels(x_labels, fontsize=9)
     ax.set_xlabel("Student staple item (unit)")
@@ -121,33 +116,31 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
 
 # ## -------------------------------------------------------------------------
 # ## Graph 2 (owner: Nur Naajiya - Role 2): Price Spread by Premise Type
-# ## Input table: premise_item_summary / processed data -> outputs/figures/
+# ## Input table: data/processed/kedah_clean_prices.csv -> outputs/figures/
 # ## -------------------------------------------------------------------------
-def plot_graph2_staples_boxplot(
-    df: pd.DataFrame,
-    out_path: str = "outputs/figures/fig_02_staples_boxplot.png",
-) -> None:
-    """Plot Graph 2: 3-panel boxplot of fresh staple prices across premise types."""
-    staple_items = [
-        "AYAM BERSIH - STANDARD",
-        "TELUR AYAM GRED B",
-        "BAYAM HIJAU",
-    ]
-    sub_all = df[df["item"].isin(staple_items)].copy()
+def plot_graph2_staples_boxplot(df: pd.DataFrame) -> plt.Figure:
+    """Distribution (owner: Nur Naajiya): boxplot of staple prices across premise types (no title inside figure)."""
+    item_col = "item_clean" if "item_clean" in df.columns else "item"
+    available_items = sorted(df[item_col].dropna().unique().tolist())
+
+    sub_all = df[df[item_col].isin(available_items)].copy()
     sub_all["premise_type"] = pd.Categorical(
         sub_all["premise_type"], categories=config.PREMISE_TYPES, ordered=True
     )
 
-    items = [item for item in staple_items if item in sub_all["item"].unique()]
-    fig, axes = plt.subplots(1, len(items), figsize=(15, 5.5), sharey=False)
+    n_panels = max(1, len(available_items))
+    fig, axes = plt.subplots(1, n_panels, figsize=(5.5 * n_panels, 5.0), sharey=False)
+    if n_panels == 1:
+        axes = [axes]
 
     palette = dict(
         zip(config.PREMISE_TYPES, sns.color_palette("colorblind", len(config.PREMISE_TYPES)))
     )
 
-    for ax, item_name in zip(axes, items):
-        sub = sub_all[sub_all["item"] == item_name]
-        unit = sub["unit"].iloc[0] if len(sub) > 0 else ""
+    for ax, item_name in zip(axes, available_items):
+        sub = sub_all[sub_all[item_col] == item_name]
+        unit = sub["unit"].iloc[0] if ("unit" in sub.columns and len(sub) > 0) else ""
+        x_label = f"{item_name} ({unit})" if unit else str(item_name)
 
         sns.boxplot(
             data=sub,
@@ -159,29 +152,13 @@ def plot_graph2_staples_boxplot(
             legend=False,
             ax=ax,
         )
-        ax.set_title(f"{item_name}\n({unit})", fontsize=10, fontweight="bold")
-        ax.set_xlabel("")
-        ax.set_ylabel("Price (RM)" if ax == axes[0] else "")
+        ax.set_xlabel(x_label, fontsize=9.5, fontweight="bold")
+        ax.set_ylabel("Retail price (RM)" if ax == axes[0] else "")
         ax.tick_params(axis="x", rotation=25)
         ax.grid(axis="y", linestyle="--", alpha=0.4)
 
-    fig.suptitle(
-        "Price Distribution & Stability of Fresh Staples by Premise Type (Jun–Aug 2026)",
-        fontsize=13,
-        fontweight="bold",
-        y=1.02,
-    )
-    fig.text(
-        0.5,
-        -0.04,
-        "Source: KPDN PriceCatcher via OpenDOSM (June–August 2026). Boxes show median and interquartile range (IQR).",
-        ha="center",
-        fontsize=9,
-        color="dimgray",
-    )
-    plt.tight_layout()
-    fig.savefig(out_path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    fig.tight_layout()
+    return fig
 
 
 # ## -------------------------------------------------------------------------
@@ -191,7 +168,6 @@ def plot_graph2_staples_boxplot(
 # ## -------------------------------------------------------------------------
 def plot_three_month_price_trend(trend_df: pd.DataFrame) -> plt.Figure:
     """Trend (owner: Siti Nurin Saffiyah): weekly median basket cost (RM) comparing Weekday vs Weekend from Jun to Aug 2026."""
-    # ## 1. Convert week_start to datetime and sum weekly median item prices by Weekday vs Weekend
     df = trend_df.copy()
     df["week_start"] = pd.to_datetime(df["week_start"])
     weekly_basket = (
@@ -200,7 +176,6 @@ def plot_three_month_price_trend(trend_df: pd.DataFrame) -> plt.Figure:
         .sort_values("week_start")
     )
 
-    # ## 2. Plot line chart with markers using colorblind-safe palette (no title inside figure)
     fig, ax = plt.subplots(figsize=(9.0, 4.8))
     style_map = {
         "Weekday": {"color": PALETTE[0], "marker": "o", "linestyle": "-"},
@@ -222,7 +197,6 @@ def plot_three_month_price_trend(trend_df: pd.DataFrame) -> plt.Figure:
                 markersize=5.5,
             )
 
-    # ## 3. Format axes clearly with units (RM) and clean date ticks
     ax.set_xlabel("Week starting (Jun–Aug 2026)")
     ax.set_ylabel("Total median basket cost (RM)")
     ax.legend(title="Day type", frameon=True)
@@ -230,17 +204,16 @@ def plot_three_month_price_trend(trend_df: pd.DataFrame) -> plt.Figure:
     fig.tight_layout()
     return fig
 
+
 # ## -------------------------------------------------------------------------
 # ## Graph 4 (owner: Dayana - Role 4): District Basket Cost Ranking [READY]
 # ## Input table: outputs/tables/district_basket_summary.csv
 # ## Output file: outputs/figures/district_basket_ranking.png
 # ## -------------------------------------------------------------------------
 def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
-    """Comparison (owner: Dayana): median 5-item grocery basket cost (RM) across Kedah districts, ranked cheapest to priciest."""
-    # ## 1. Sort ascending so cheapest district is highlighted clearly at the bottom/top of ranking
+    """Comparison (owner: Dayana): median grocery basket cost (RM) across Kedah districts, ranked cheapest to priciest."""
     ranked = district_summary.sort_values("basket_median_rm", ascending=True).reset_index(drop=True)
 
-    # ## 2. Build horizontal bar chart using colorblind-safe palette (no title inside figure)
     fig, ax = plt.subplots(figsize=(8.5, 4.8))
     bar_colours = [PALETTE[2] if idx == 0 else PALETTE[0] for idx in range(len(ranked))]
     bars = ax.barh(
@@ -250,7 +223,6 @@ def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
         edgecolor="white",
     )
 
-    # ## 3. Label axes clearly with units (RM) and leave headroom for direct value labels
     ax.set_xlabel("Median basket cost (RM)")
     ax.set_ylabel("District (Kedah)")
     ax.set_xlim(0, ranked["basket_median_rm"].max() * 1.15)
@@ -267,7 +239,7 @@ def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
 
     fig.tight_layout()
     return fig
-    
+
 
 # ## -------------------------------------------------------------------------
 # ## Graph 5 (owner: Nurul Najwa - Role 5): District Min-Max Premise Price Gap
@@ -276,14 +248,11 @@ def plot_district_basket_ranking(district_summary: pd.DataFrame) -> plt.Figure:
 # ## -------------------------------------------------------------------------
 def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
     """Comparison / Relationship (owner: Nurul Najwa): cheapest vs. most expensive store basket price gap (RM) across Kedah districts."""
-    # ## 1. Sort by price gap ascending so the widest gap appears prominently at the top
     ranked = district_summary.sort_values("price_gap_rm", ascending=True).reset_index(drop=True)
 
-    # ## 2. Build Dumbbell Chart using shared colorblind-safe PALETTE (no title inside figure)
     fig, ax = plt.subplots(figsize=(9.0, 5.2))
     y_pos = np.arange(len(ranked))
 
-    # Draw horizontal range line connecting cheapest store to most expensive store
     ax.hlines(
         y=y_pos,
         xmin=ranked["min_store_basket_rm"],
@@ -293,11 +262,10 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
         zorder=1,
     )
 
-    # Plot Cheapest Premise (Min) & Most Expensive Premise (Max) points
     ax.scatter(
         ranked["min_store_basket_rm"],
         y_pos,
-        color=PALETTE[2],  # Bluish-green (colorblind-safe)
+        color=PALETTE[2],
         s=75,
         label="Cheapest premise (Min)",
         zorder=2,
@@ -305,13 +273,12 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
     ax.scatter(
         ranked["max_store_basket_rm"],
         y_pos,
-        color=PALETTE[3],  # Vermilion/Red-orange (colorblind-safe)
+        color=PALETTE[3],
         s=75,
         label="Most expensive premise (Max)",
         zorder=2,
     )
 
-    # ## 3. Add direct RM labels for min, max, and the savings gap
     x_min_all = ranked["min_store_basket_rm"].min()
     x_max_all = ranked["max_store_basket_rm"].max()
     x_span = x_max_all - x_min_all
@@ -321,7 +288,6 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
         max_val = row["max_store_basket_rm"]
         gap_val = row["price_gap_rm"]
 
-        # Label left of cheapest point
         ax.text(
             min_val - (x_span * 0.025),
             idx,
@@ -331,7 +297,6 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
             fontsize=8,
             color="#1E293B",
         )
-        # Label right of most expensive point
         ax.text(
             max_val + (x_span * 0.025),
             idx,
@@ -341,7 +306,6 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
             fontsize=8,
             color="#1E293B",
         )
-        # Label gap above the midpoint of each connecting line
         mid_x = (min_val + max_val) / 2
         ax.text(
             mid_x,
@@ -354,10 +318,9 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
             color="#334155",
         )
 
-    # ## 4. Format axes, limits, and legend cleanly
     ax.set_yticks(y_pos)
     ax.set_yticklabels(ranked["district_clean"])
-    ax.set_xlabel("Total 5-item grocery basket cost (RM)")
+    ax.set_xlabel("Store grocery basket cost (RM)")
     ax.set_ylabel("District (Kedah)")
     ax.set_xlim(x_min_all - (x_span * 0.22), x_max_all + (x_span * 0.22))
     ax.set_ylim(-0.6, len(ranked) - 0.3)
@@ -366,25 +329,41 @@ def plot_district_price_gap(district_summary: pd.DataFrame) -> plt.Figure:
     fig.tight_layout()
     return fig
 
+
 if __name__ == "__main__":
-    # Generate Graph 1 (Nurul Khumairah - Role 1)
+    # Graph 1 (Nurul Khumairah - Role 1)
     summary_path = Path("outputs/tables/premise_item_summary.csv")
-    premise_summary = pd.read_csv(summary_path)
+    if summary_path.exists():
+        premise_summary = pd.read_csv(summary_path)
+        fig1 = plot_premise_item_median(premise_summary)
+        save_figure(fig1, Path("outputs/figures/premise_item_median.png"), dpi=200)
+        print("Saved Graph 1 -> outputs/figures/premise_item_median.png")
 
-    fig1 = plot_premise_item_median(premise_summary)
-    out1 = save_figure(fig1, Path("outputs/figures/premise_item_median.png"), dpi=200)
-    print(f"Saved Graph 1 to {out1}\n")
-    print(
-        premise_summary.pivot(
-            index="item_clean",
-            columns="premise_type",
-            values="median_rm",
-        ).round(2)
-    )
+    # Graph 2 (Nur Naajiya - Role 2)
+    kedah_path = Path("data/processed/kedah_clean_prices.csv")
+    if kedah_path.exists():
+        df_kedah = pd.read_csv(kedah_path, parse_dates=["date"])
+        fig2 = plot_graph2_staples_boxplot(df_kedah)
+        save_figure(fig2, Path("outputs/figures/fig_02_staples_boxplot.png"), dpi=200)
+        print("Saved Graph 2 -> outputs/figures/fig_02_staples_boxplot.png")
 
-    # Generate Graph 5 (Nurul Najwa - Role 5) if its summary table exists
+    # Graph 3 (Siti Nurin Saffiyah - Role 3)
+    trend_path = Path("outputs/tables/weekday_weekend_trend.csv")
+    if trend_path.exists():
+        trend_df = pd.read_csv(trend_path)
+        fig3 = plot_three_month_price_trend(trend_df)
+        save_figure(fig3, Path("outputs/figures/three_month_price_trend.png"), dpi=200)
+        print("Saved Graph 3 -> outputs/figures/three_month_price_trend.png")
+
+    # Graph 4 (Dayana - Role 4)
     district_path = Path("outputs/tables/district_basket_summary.csv")
     if district_path.exists():
         district_summary = pd.read_csv(district_path)
+        fig4 = plot_district_basket_ranking(district_summary)
+        save_figure(fig4, Path("outputs/figures/district_basket_ranking.png"), dpi=200)
+        print("Saved Graph 4 -> outputs/figures/district_basket_ranking.png")
+
+        # Graph 5 (Nurul Najwa - Role 5)
         fig5 = plot_district_price_gap(district_summary)
         save_figure(fig5, Path("outputs/figures/district_premise_price_gap.png"), dpi=200)
+        print("Saved Graph 5 -> outputs/figures/district_premise_price_gap.png")
