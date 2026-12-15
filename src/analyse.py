@@ -179,3 +179,9 @@ def save_outputs(df: pd.DataFrame, tables_dir: Path = config.TABLES_DIR) -> dict
         "weekday_weekend_trend": t_trend,
         "district_basket_summary": t_dist,
     }
+
+if __name__ == "__main__":
+    from src import clean
+    df_clean = clean.read_processed()
+    save_outputs(df_clean)
+    print(f"Saved all analysis tables and headline.json to {config.TABLES_DIR}")
