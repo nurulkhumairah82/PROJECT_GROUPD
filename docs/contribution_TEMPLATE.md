@@ -1,6 +1,6 @@
 # Contribution statement: Nurul Khumairah Binti Sawlihim (311397)
 
-**Role:** Role 1 (Data Ingestion & Validation)  **My graph or panel:** <Graph/Panel Title>
+**Role:** Role 1 (Data Ingestion & Validation)  **My graph or panel:** Median Price of 5 Student Staples by Premise Type
 
 ## What I built
 
