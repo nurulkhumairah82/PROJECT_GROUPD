@@ -20,7 +20,7 @@ RAW_MONTHLY_FILES = [
 RAW_PREMISE_FILE = RAW_DIR / "lookup_premise.csv"
 RAW_ITEM_FILE = RAW_DIR / "lookup_item.csv"
 
-PROCESSED_FILE = PROCESSED_DIR / "kedah_clean_prices.csv"
+PROCESSED_FILE = PROCESSED_DIR / "clean_prices.csv"
 
 #Project settings
 PREMISE_TYPES = [
