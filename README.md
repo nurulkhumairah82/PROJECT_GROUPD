@@ -68,7 +68,7 @@ Keep this table up to date: at the presentation the lecturer picks two or three 
 | 8  | Loop or `if`; checks that stop the pipeline  | `src/analyse.py`, `weekday_weekend_trend` (`for` loop); `src/load_check.py`, `stop_if_failed` (`if not all(...)`); `run_all.py`, `main`  |
 | 9  | Read raw, write processed and outputs  | `run_all.py`, `main` (`data/raw/` → `data/processed/kedah_clean_prices.csv` → `outputs/tables/` & `outputs/figures/`) |
 | 10 | String methods or regular expression  | `src/clean.py`, `clean` (`str.strip().str.lower()`, `str.upper().replace(...)`); `src/analyse.py`, `prepare_analysis_df` (`str.strip().str.upper()`, `str.title()`) |
-| 11 | Descriptive statistics  | `src/analyse.py`, `premise_item_summary` (`median`, `q25`, `q75`, `iqr`), `district_basket_summary` (`min`, `max`, `sum`, `median` |
+| 11 | Descriptive statistics  | `src/analyse.py`, `premise_item_summary` (`median`, `q25`, `q75`, `iqr`), `district_basket_summary` (`min`, `max`, `sum`, `median`) |
 | 12 | Graphs saved to files  | `src/visualise.py`, `plot_premise_item_median`, `plot_graph2_staples_boxplot`, `plot_three_month_price_trend`, `plot_district_basket_ranking`, `plot_district_premise_price_gap`, and `save_figure` |
 | 13 | Quarto document running our code  | product/graphs.qmd |
 | 14 | Self-contained HTML built by `run_all.py` | `product/graphs.html` (`embed-resources: true`) |
