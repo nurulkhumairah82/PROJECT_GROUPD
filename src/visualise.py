@@ -6,6 +6,7 @@ goes on the dashboard card or the graph page, where it can be checked against th
 """
 
 from pathlib import Path
+import textwrap
 from src import config
 
 import matplotlib.pyplot as plt
@@ -63,14 +64,14 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
         .sort_values(ascending=True)
         .index.tolist()
     )
-    x_labels = [str(lbl).replace(" (", "\n(") for lbl in item_order]
+    x_labels = [textwrap.fill(str(lbl), width=18) for lbl in item_order]
 
     pivot = (
         df.pivot(index=item_col, columns="premise_type", values=med_col)
         .reindex(index=item_order, columns=premise_order)
     )
 
-    fig, ax = plt.subplots(figsize=(10.5, 5.4))
+    fig, ax = plt.subplots(figsize=(10.5, 5.6))
     x = np.arange(len(item_order))
     group_width = 0.78
     bar_width = group_width / len(premise_order)
@@ -82,7 +83,7 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
         bars = ax.bar(
             offsets,
             vals,
-            width=bar_width * 0.92,
+            width=bar_width * 0.90,
             label=premise_labels.get(p_type, p_type.title()),
             color=PALETTE[idx],
             edgecolor="white",
@@ -93,21 +94,21 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
             if np.isfinite(val):
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
-                    val + 0.35,
+                    val + 0.5,
                     f"RM {val:.2f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.5,
+                    fontsize=8,
                     fontweight="bold",
                     color="#1E293B",
-                    rotation=90 if val < 12 else 0,
+                    rotation=90,
                 )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(x_labels, fontsize=9)
-    ax.set_xlabel("Student staple item (unit)")
+    ax.set_xticklabels(x_labels, fontsize=8.5)
+    ax.set_xlabel("Student staple item (unit)", labelpad=8)
     ax.set_ylabel("Median retail price (RM)")
-    ax.set_ylim(0, np.nanmax(pivot.to_numpy(dtype=float)) * 1.22)
+    ax.set_ylim(0, np.nanmax(pivot.to_numpy(dtype=float)) * 1.28)
     ax.legend(title="Premise type", frameon=True, loc="upper left", ncol=2)
 
     fig.tight_layout()
