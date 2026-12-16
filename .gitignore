@@ -12,3 +12,8 @@ product/*_files/
 
 # Never commit secrets
 .env
+
+# Large monthly KPDN PriceCatcher files (>100 MB GitHub limit; fetched by fetch_data.py)
+data/raw/pricecatcher_2026-06.csv
+data/raw/pricecatcher_2026-07.csv
+data/raw/pricecatcher_2026-08.csv
