@@ -47,8 +47,8 @@ docs/                  proposal, data card, team contract, decision log, peer ru
 | `data/raw/pricecatcher_2026-06.csv`  |  PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher) | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/pricecatcher_2026-07.csv`  | PriceCatcher (July 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/pricecatcher_2026-08.csv`  | PriceCatcher (August 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/lookup_premise.csv`  | PriceCatcher Master Premise Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/lookup_item.csv`  |PriceCatcher Master Item Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)   | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/lookup_premise.csv`  | PriceCatcher Premise Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/lookup_item.csv`  |PriceCatcher Item Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)   | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 
 > **Note on large raw files:** The three monthly nationwide PriceCatcher CSVs (`pricecatcher_2026-06.csv`, `pricecatcher_2026-07.csv`, and `pricecatcher_2026-08.csv`) are too large to store on GitHub (>100 MB each) and are ignored via `.gitignore`. Running `python run_all.py` (or `python fetch_data.py`) automatically downloads them from `data.gov.my` into `data/raw/` and verifies their SHA-256 checksums against `data/raw/MANIFEST.json`.
 
