@@ -45,8 +45,8 @@ docs/                  proposal, data card, team contract, decision log, peer ru
 | File | Source | Licence | Downloaded |
 |---|---|---|---|
 | `data/raw/pricecatcher_2026-06.csv`  |  PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher) | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/pricecatcher_2026-07.csv`  | PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/pricecatcher_2026-08.csv`  | PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/pricecatcher_2026-07.csv`  | PriceCatcher (July 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/pricecatcher_2026-08.csv`  | PriceCatcher (August 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/lookup_premise.csv`  | PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/lookup_item.csv`  |PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)   | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 
@@ -61,15 +61,15 @@ Keep this table up to date: at the presentation the lecturer picks two or three 
 | Course week | Item | Where (file and function) |
 |---|---|---|
 | 2  | Functions with docstrings  |  Every module in `src/` (`load_check.py`, `clean.py`, `analyse.py`, `visualise.py`), `fetch_data.py`, `and run_all.py` |
-| 3-4  | NumPy calculation  | `src/analyse.py`, `prepare_analysis_df` (`np.where`), `premise_item_summary` (`np.percentile`, `np.round`), `weekday_weekend_trend` (`np.diff`, `np.concatenate` |
+| 3-4  | NumPy calculation  | `src/analyse.py`, `prepare_analysis_df` (`np.where`), `premise_item_summary` (`np.percentile`, `np.round`), `weekday_weekend_trend` (`np.diff`, `np.concatenate`) |
 | 5  | List or dictionary  | `src/config.py` (`RAW_MONTHLY_FILES`, `PREMISE_TYPES`, `PRICE_BOUNDS_RM`); `src/load_check.py`, `check_raw` (`dict[str, bool]`) |
 | 6  | Select, filter, sort; merge, concat or reshape  | `src/clean.py`, `load_raw_monthly` (`pd.concat`), `clean` (`merge`, `drop_duplicates`, `sort_values`); `src/visualise.py`, `plot_premise_item_median` (`pivot`) |
-| 7 | Category type or table  |  `src/clean.py`, `clean` & `read_processed` (`pd.Categorical` for `premise_type`); `src/analyse.py`, `premise_item_summary` & `district_basket_summary` (`groupby` summary tables |
+| 7 | Category type or table  |  `src/clean.py`, `clean` & `read_processed` (`pd.Categorical` for `premise_type`); `src/analyse.py`, `premise_item_summary` & `district_basket_summary` (`groupby` summary tables`) |
 | 8  | Loop or `if`; checks that stop the pipeline  | `src/analyse.py`, `weekday_weekend_trend` (`for` loop); `src/load_check.py`, `stop_if_failed` (`if not all(...)`); `run_all.py`, `main`  |
 | 9  | Read raw, write processed and outputs  | `run_all.py`, `main` (`data/raw/` → `data/processed/clean_prices.csv` → `outputs/tables/` & `outputs/figures/`) |
 | 10 | String methods or regular expression  | `src/clean.py`, `clean` (`str.strip().str.lower()`, `str.upper().replace(...)`); `src/analyse.py`, `prepare_analysis_df` (`str.strip().str.upper()`, `str.title()`) |
 | 11 | Descriptive statistics  | `src/analyse.py`, `premise_item_summary` (`median`, `q25`, `q75`, `iqr`), `district_basket_summary` (`min`, `max`, `sum`, `median` |
-| 12 | Graphs saved to files  | `src/visualise.py`, `plot_premise_item_median`, `plot_graph2_staples_boxplot`, `plot_three_month_price_trend`, `plot_district_basket_ranking`, `plot_district_price_gap`, and `save_figure` |
+| 12 | Graphs saved to files  | `src/visualise.py`, `plot_premise_item_median`, `plot_graph2_staples_boxplot`, `plot_three_month_price_trend`, `plot_district_basket_ranking`, `plot_district_premise_price_gap`, and `save_figure` |
 | 13 | Quarto document running our code  | product/graphs.qmd |
 | 14 | Self-contained HTML built by `run_all.py` | `product/graphs.html` (`embed-resources: true`) |
 
