@@ -254,7 +254,7 @@ Among districts with complete 5-item coverage, **Baling** records the lowest med
 #| fig-cap: "Cheapest versus most expensive store grocery basket cost (RM) within each Kedah district, June–August 2026. Source: KPDN PriceCatcher via data.gov.my (CC BY 4.0)."
 #| fig-alt: "Dumbbell chart comparing the cheapest and most expensive store grocery basket costs in Ringgit Malaysia across 11 districts in Kedah, showing the largest price gap in Langkawi and the smallest in Pokok Sena."
 # ROLE 5 (Nurul Najwa): Reuse district_summary from the top chunk and assign to `fig`
-fig = vz.plot_district_premise_price_gap(district_summary)
+fig = vz.plot_district_price_gap(district_summary)
 ```
 
 Comparing individual premises within the same district reveals substantial savings for students who shop selectively, led by **`{python} top_gap_dist`** with a **`{python} top_gap_rm`** gap between its cheapest store (`{python} top_gap_min_rm`) and most expensive store (`{python} top_gap_max_rm`), followed by **`{python} second_gap_dist`** at **`{python} second_gap_rm`** (@fig-district-gap). Even in **`{python} low_gap_dist`**, which records the narrowest spread at **`{python} low_gap_rm`**, store selection still substantially reduces total grocery spending.
