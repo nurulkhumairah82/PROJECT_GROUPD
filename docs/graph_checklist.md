@@ -1,6 +1,6 @@
 # Graph checklist
 
-Checked by `NUR DAYANA ANIS BINTI AZHAR` (role 4) on `16/12`, and by a member of another team at Checkpoint 3. Tick each graph or panel.
+Checked by `Nur Dayana Anis Binti Azhar` (role 4) on `16/12`, and by a member of another team at Checkpoint 3. Tick each graph or panel.
 
 | Check | Graph 1 | Graph 2 | Graph 3 | Graph 4 | Graph 5 |
 |---|---|---|---|---|---|
