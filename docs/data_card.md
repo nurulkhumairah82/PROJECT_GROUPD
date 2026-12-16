@@ -1,82 +1,63 @@
-# Project proposal (Checkpoint 1)
+# Data card
 
-Team ID: `GROUP D`. Submitted on `16 DISEMBER 2026` (due on day 3 of week 1). One page is enough. The instructor replies within two working days: **Approved**, **Revise** (resubmit within two days) or **Not approved**. While you wait, download your data and start the checks.
+Owner: `Nurul Khumairah Binti Sawlihim (311397), role 1`. Reviewed by: `Nur Naajiya Binti Mohd Fauzi (313429), role 2`. Keep it to about one page. It describes the data you used, not your findings.
 
-Before submitting, make sure one member has downloaded the data and opened it in pandas: a dataset you have not opened is not ready to propose.
+## 1. Provenance
 
-## 1. Working title
+| Dataset | Publisher | Link | Licence | Downloaded (from MANIFEST.json) |
+|---|---|---|---|---|
+| `pricecatcher_2026-06.csv` (June 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-06.csv` | CC BY 4.0 | Recorded in `data/raw/MANIFEST.json` (`retrieved_at_utc`) |
+| `pricecatcher_2026-07.csv` (July 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-07.csv` | CC BY 4.0 | Recorded in `data/raw/MANIFEST.json` (`retrieved_at_utc`) |
+| `pricecatcher_2026-08.csv` (August 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-08.csv` | CC BY 4.0 | Recorded in `data/raw/MANIFEST.json` (`retrieved_at_utc`) |
+| `lookup_item.csv` | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/lookup_item.csv` | CC BY 4.0 | Recorded in `data/raw/MANIFEST.json` (`retrieved_at_utc`) |
+| `lookup_premise.csv` | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/lookup_premise.csv` | CC BY 4.0 | Recorded in `data/raw/MANIFEST.json` (`retrieved_at_utc`) |
 
-**Grocery Savings Mission: Comparing Staple Food Prices for University Students**
+## 2. What one row is
 
-## 2. Who will use it, and what will they decide?
+- **`pricecatcher_2026-06.csv`, `pricecatcher_2026-07.csv`, `pricecatcher_2026-08.csv`:** One row is one daily retail price observation (in RM) for a specific consumer item at a specific registered premise on a given date.
+- **`lookup_item.csv`:** One row is one monitored consumer item with its official `item_code`, item description, standard unit, item group, and item category.
+- **`lookup_premise.csv`:** One row is one registered retail premise with its official `premise_code`, business name, address, premise format (`premise_type`), state, and district.
+- **`data/processed/kedah_clean_prices.csv`:** One row is one validated daily retail price observation in Kedah for one of the five student staple items at one of the four target retail premise types (`Hypermarket`, `Supermarket`, `Mini Market`, or `Pasar Basah`).
 
-**Off-campus university students in Kedah** (such as those renting around Changlun/Sintok, Jitra, and Alor Setar) will use this tool to decide **where** (which retail premise type and district) and **when** (weekdays vs. weekends across the 3-month semester period from June to August 2026) to buy fresh and dry groceries so their monthly allowance lasts until the end of the month.
+## 3. Coverage
 
-## 3. Questions (two)
+- **Time period:** `2026-06-02` to `2026-08-30` (June, July, and August 2026).
+- **Places & groups:** Filtered from all Malaysian states to **Kedah** across all 11 administrative districts (`Baling`, `Bandar Baharu`, `Kota Setar`, `Kuala Muda`, `Kubang Pasu`, `Kulim`, `Langkawi`, `Padang Terap`, `Pendang`, `Pokok Sena`, `Sik`), covering 5 student staple items (`item_code` `1`, `131`, `266`, `904`, `1111`) across 4 retail premise formats.
+- **Row counts:** `5,512,694` combined nationwide raw rows (`1,763,560` in June; `1,815,849` in July; `1,933,285` in August), `797` lookup items, `3,932` lookup premises (`222` in Kedah), and **`8,757` cleaned rows** in `data/processed/kedah_clean_prices.csv`.
+- **Missing from coverage:** Wet markets (`Pasar Basah`) do not sell packaged 10kg rice (`item_code` 904), and **Pokok Sena** has observations for only 4 of the 5 staple items during the 3-month period (missing 1 staple item).
 
-1. From June to August 2026 in Kedah, which retail premise type (**Hypermarket**, **Pasar Raya / Supermarket**, **Pasar Mini**, and **Pasar Basah** for fresh produce) offers the lowest median price and the most stable 3-month daily/weekly price trend (weekdays vs. weekends) for five student staple items (*Ayam Bersih - Standard 1kg*, *Telur Ayam Gred C 30 biji*, *Beras Super Cap Rambutan 10kg*, *Minyak Masak Tulen Cap Seri Murni 5kg*, and *Bawang Kecil Merah Rose 1kg*)?
+## 4. Fields used
 
-2. Among the 11 districts in Kedah from June to August 2026, which district has the lowest median total basket cost for these five staple items, and which district has the widest price gap between the cheapest and most expensive stores for the same items?
+| Column | Meaning | Type and unit | Missing values | Notes |
+|---|---|---|---|---|
+| `date` | Date price was observed | Date (`YYYY-MM-DD`) | `0` in processed data | Used to derive `month`, `day_of_week`, and `is_weekend`. |
+| `premise_code` | Unique KPDN premise identifier | Integer (ID) | `0` in processed data | Foreign key merged with `lookup_premise.csv`. |
+| `premise` | Registered retail outlet name | String | `0` in processed data | Used to compute store-level min/max district basket spreads. |
+| `premise_type` | Standardised retail store format | Categorical | `0` in processed data | Standardised to `Hypermarket`, `Supermarket`, `Mini Market`, `Pasar Basah`. |
+| `state` | State where premise operates | String | `0` in processed data | Filtered strictly to `Kedah`. |
+| `district` | Administrative district in Kedah | String | `0` in processed data | Covers all 11 Kedah districts. |
+| `item_code` | Unique KPDN item identifier | Integer (ID) | `0` in processed data | Filtered to `1`, `131`, `266`, `904`, and `1111`. |
+| `item` | Standardised product name | String | `0` in processed data | Identifies the 5 student staple items. |
+| `unit` | Package weight or count | String (`1kg`, `30 biji`, `10kg`, `5kg`) | `0` in processed data | Ensures like-for-like unit comparison across premises. |
+| `price` | Observed daily retail selling price | Float (RM) | `0` in processed data | Filtered to plausible bounds (`RM 0.05` – `RM 5,000.00`). |
 
-## 4. Data
+## 5. How the data were collected
 
-|Dataset | Publisher | Link to the file (direct download) | Licence | Rows × columns | What one row is |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| KPDN PriceCatcher — Daily Prices (June 2026) | Ministry of Domestic Trade and Cost of Living (KPDN) via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-06.csv` | Open Data Malaysia / CC BY 4.0 | 1,763,560 × 4 *(105,899 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in June 2026. |
-| KPDN PriceCatcher — Daily Prices (July 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-07.csv` | Open Data Malaysia / CC BY 4.0 | 1,815,849 × 4 *(104,073 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in July 2026. |
-| KPDN PriceCatcher — Daily Prices (August 2026) | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/pricecatcher_2026-08.csv` | Open Data Malaysia / CC BY 4.0 | 1,933,285 × 4 *(111,814 rows in Kedah)* | One daily retail price observation (RM) for a specific item at a specific premise on a given date in August 2026. |
-| KPDN PriceCatcher — Item Lookup | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/lookup_item.csv` | Open Data Malaysia / CC BY 4.0 | 797 × 5 | Reference metadata describing one monitored consumer item, its unit, group, and category. |
-| KPDN PriceCatcher — Premise Lookup | KPDN via `data.gov.my` | `https://storage.data.gov.my/pricecatcher/lookup_premise.csv` | Open Data Malaysia / CC BY 4.0 | 3,932 × 6 *(222 premises in Kedah)* | Reference metadata describing one registered premise, its type, state, and district. |
+> KPDN price monitoring officers (*Pegawai Pemantau Harga*) conduct daily field inspections at registered retail premises nationwide (wet markets, mini markets, supermarkets, and hypermarkets) and record shelf selling prices for essential consumer goods into the official PriceCatcher database published on `data.gov.my`.
 
-- Numeric columns you will use (at least two): 
+## 6. Checks and problems found
 
-  `price` (RM), `premise_code`, and `item_code` (plus derived numeric metrics: total 5-item basket cost, median price, interquartile range, and min–max price spread).
+| Check or problem | Evidence (number of rows, example) | What we did | Why |
+|---|---|---|---|
+| Sentinel `-1` rows in lookup tables | `2` rows with `premise_code == -1` / `item_code == -1` | Dropped `-1` rows in `src/clean.py` before merging | Sentinel rows represent invalid placeholders rather than real outlets or items. |
+| Trailing whitespace and inconsistent `premise_type` names | `'Pasar Basah '` vs. `'Pasar Basah'`, `'PASAR RAYA / SUPERMARKET'`, `'PASAR MINI'` | Applied `.str.strip()`, `.str.upper()`, and mapping to `config.PREMISE_TYPES` | Prevents identical store formats from splitting into separate categories during grouping. |
+| Non-target outlets, items, and duplicate rows | `5,512,694` raw rows reduced to `8,757` clean Kedah staple rows | Filtered to `Kedah`, 4 store formats, 5 `item_code`s, and ran `drop_duplicates()` | Focuses the dataset strictly on Kedah student staple groceries without double-counting. |
+| Extreme raw price typos | Nationwide raw prices ranged from `RM 0.01` to `RM 7,090.00` | Enforced `price > 0` in `load_check.py` and filtered `PRICE_BOUNDS_RM` (`RM 0.05`–`RM 5,000.00`) in `clean.py` | Removes obvious data-entry errors without crashing the automated pipeline. |
 
-- Category or date columns you will use (at least one): 
+## 7. Limits and fair use
 
-  `date` (`2026-06-02` to `2026-08-30`, covering June, July, and August 2026, plus derived `month`, `day_of_week`, and `is_weekend`), `premise_type`, `district`, `state`, `item`, and `unit`.
-
-- Three problems you have already seen in the data (missing values, inconsistent labels, odd values, mixed units...):
-
-  1. Trailing whitespace in categorical labels: In `lookup_premise`, `"Pasar Basah"` appears split into `"Pasar Basah"` (28 premises) and `"Pasar Basah "` with a trailing space (2 premises), requiring `.str.strip()` during cleaning.
-
-  2. Uneven item coverage across store formats: Wet markets (*Pasar Basah*) record zero observations for packaged rice (`item_code` 904), and *Kedai Runcit* has only 1 observation for fresh chicken (`item_code` 1) across the 3 months, while cooked-food outlets (*Restoran*, *Foodcourt*) are mixed into `premise_type` and must be filtered out.
-
-  3. Relational code structure & mixed package weights: Prices are linked via integer codes (`item_code`, `premise_code`) requiring two merges across 321,786 Kedah rows, and staple goods like rice and cooking oil appear in multiple weights (e.g., 2kg vs. 5kg), requiring exact `item_code` filtering (`1`, `1111`, `904`, `266`, `131`) for fair unit comparison.
-
-- Personal data check: Does the data contain names, IC numbers, phone numbers, addresses or anything else about identifiable people? 
-
-  No (the dataset only contains public commercial business names and business addresses of registered retail premises; no personal data of individuals is included).
-
-## 5. Product
-
-- Option chosen: **B, graph page** (`product/graphs.qmd` rendered into self-contained `product/graphs.html`)
-- A sketch of the layout showing where each graph goes and the question each one answers:
-
-![Layout Sketch](layout_sketch.png)
-
-| Graph or panel | Kind (trend, comparison, distribution, relationship) | Question it answers | Owner |
-| :--- | :--- | :--- | :--- | 
-| **Graph 1:** Median Price of 5 Student Staples by Premise Type **(Grouped Bar Chart)** | Comparison | **RQ1:** Which retail premise type (*Hypermarket, Supermarket, Mini Market, Wet Market*) offers the lowest median price for each of the 5 staple items in Kedah? | `NURUL KHUMAIRAH` |
-| **Graph 2:** Price Distribution & Stability of Fresh Staples by Premise Type **(Boxplot)** | Distribution | **RQ1:** Which premise type maintains the most stable and consistent prices (lowest price spread) for fresh items (chicken, eggs, onions)? | `NUR NAAJIYA` |
-| **Graph 3:** 3-Month Median Price Trend: Weekdays vs. Weekends **(Multi-line Chart)** | Trend | **RQ1:** How did staple prices move from June to August 2026, and do weekend prices differ significantly from weekday prices? | `SITI NURIN SAFFIYAH` |
-| **Graph 4:** Total Median Cost of the 5-Item Student Grocery Basket Across 11 Kedah Districts **(Horizontal Ranked Bar Chart)** | Comparison | **RQ2:** How do all 11 districts in Kedah rank from cheapest to most expensive based on the combined median cost of the 5-item grocery basket? | `NUR DAYANA ANIS` |
-| **Graph 5:** Cheapest vs. Most Expensive Premise Price Gap by District **(Dumbbell Chart)** | Comparison / Relationship | **RQ2:** How wide is the price gap between the cheapest and most expensive retail premises within each Kedah district? | `NURUL NAJWA` |
-
-
-
-## 6. Roles
-
-| Member | Matric | Role (1–5) | Stage they review | Graph or panel they own |
-| :--- | :--- | :--- | :--- | :--- |
-| `NURUL KHUMAIRAH BINTI SAWLIHIM` | `311397` | **1. Data Lead** (`fetch_data.py`, `data_card.md`) | Cleaning (`load_check.py`, `clean.py`) | Graph 1: Median Price by Premise Type |
-| `NUR NAAJIYA BINTI MOHD FAUZI` | `313429` | **2. Cleaning Lead** (`load_check.py`, `clean.py`, `decision_log.md`) | Acquire (`data_card.md`, `MANIFEST.json`) | Graph 2: Price Spread by Premise Type |
-| `SITI NURIN SAFFIYAH BINTI ABD SAMAD` | `312114` | **3. Analysis Lead** (`analyse.py`) | Visualise (`visualise.py`, `graph_checklist.md`) | Graph 3: 3-Month Price Trend (Jun–Aug 2026) |
-| `NUR DAYANA ANIS BINTI AZHAR` | `311279` | **4. Graphs Lead** (`visualise.py`, `graph_checklist.md`) | Analyse (`analyse.py`) | Graph 4: District Basket Cost Ranking |
-| `NURUL NAJWA BINTI MUSTAFA` | `311294` | **5. Product Lead** (`graphs.qmd`, `run_all.py`, `README.md`) | End-to-end reproducibility & peer run | Graph 5: District Min–Max Price Gap |
-
--**How the team communicates, and where the shared code lives:** 
-
-The team communicates daily via WhatsApp and holds regular in-person group meetings to review progress, while all shared code and documentation live in a **private GitHub repository** (https://github.com/nurulkhumairah82/PROJECT_GROUPD.git).
+- **What this data can support:** Comparing median retail prices, price stability (IQR), weekday vs. weekend price differences, and district-level 5-item grocery basket gaps across Kedah from June to August 2026.
+- **What this data cannot support (causes, individuals, places or times it does not cover):** Causal explanations for why prices change (e.g., supplier costs or subsidies), promotional loyalty-app discounts not shown on shelf tags, online delivery prices, states outside Kedah, or months outside June–August 2026.
+- **Personal or sensitive information, and how it was handled:** None. The dataset contains only public commercial business names, addresses, and retail prices published under CC BY 4.0; no personal data of individuals is included.
 
 
