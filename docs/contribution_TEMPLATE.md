@@ -18,6 +18,22 @@ I reviewed Role 2's cleaning pipeline in `src/clean.py`. I checked merge cardina
 
 I aligned `raw_premise["state"]` using `.fillna("")` instead of `.dropna()` before boolean indexing so sentinel `-1` lookup rows would not cause an `IndexingError` from unaligned indices. Unlike `.dropna()`, this preserves row alignment cleanly, though a limitation is that genuine missing state entries are silently excluded rather than flagged.
 
+# Contribution statement: Nur Naajiya Binti Mohd Fauzi (313429)
+
+**Role:** Role 2 (Cleaning Lead) | **My graph or panel:** Staples Price Distribution Across Premise Types
+
+## What I built
+I built the data cleaning and transformation pipeline in `src/clean.py`. The module loads the raw June–August 2026 KPDN PriceCatcher monthly logs, merges them with `lookup_premise.csv` and `lookup_item.csv`, standardises premise categories into four core retail formats (`HYPERMARKET`, `SUPERMARKET`, `MINI MARKET`, and `PASAR BASAH`), removes sentinel (`-1`), out-of-range, and duplicate daily records, and exports the analysis-ready Kedah student staple subset (`8,757` observations from `3.13M` national records).
+
+## My graph or panel
+I developed `plot_graph2_staples_boxplot` in `src/visualise.py` and authored the interquartile range (IQR) dispersion analysis in Section 1 of `graphs.qmd`. Using multi-panel boxplots, my panel compares within-format price spread across retail store types to show which formats maintain the most consistent everyday prices for students.
+
+## What I reviewed
+I reviewed `src/load_check.py` (Role 1) to verify that all eight raw data integrity checks—covering required columns, missing keys, negative prices, and file schemas—execute reliably before cleaning runs in `run_all.py`.
+
+## A decision I can defend
+I excluded non-target retail formats and sentinel `-1` rows while retaining valid store-level variation without arbitrary outlier trimming. Using median and IQR metrics in downstream tables and boxplots prevents extreme promotional or regional prices from distorting typical student grocery budgets.
+
 # Contribution statement: `<name>` (`<matric>`)
 
 Copy this file to `contribution_<matric>.md`. 150 to 250 words, written by you alone.
