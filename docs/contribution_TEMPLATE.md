@@ -39,3 +39,23 @@ Copy this file to `contribution_<matric>.md`. 150 to 250 words, written by you a
 ## A decision I can defend
 
 <!-- One cleaning, analysis or design decision, the alternative, and why yours is better. Include one limitation of your choice. -->
+
+# Contribution statement: Siti Nurin Saffiyah Binti Abd Samad (<312114>)
+
+**Role:** Role 3 (Analysis Lead)  **My graph or panel:** Weekly Grocery Basket Cost Trend (Weekday vs. Weekend)
+
+## What I built
+
+I developed Stage 4 in `src/analyse.py`, implementing `premise_item_summary()`, `weekday_weekend_trend()`, `district_basket_summary()`, and `build_headline()` to generate all summary outputs in `outputs/tables/` across 13,568 cleaned Kedah price observations from June to August 2026. I also contributed `plot_three_month_price_trend()` in `src/visualise.py` and the trend section in `product/graphs.qmd`.
+
+## My graph or panel
+
+My panel answers Research Question 1 by tracking weekly median grocery basket costs (RM) across 13 weeks, comparing weekdays (Monday–Friday) against weekends (Saturday–Sunday). I chose a dual-line time-series chart because it highlights temporal stability and weekday–weekend alignment clearly, rejecting a stacked area chart that would distort direct price comparisons. The chart shows weekly basket costs remained stable from June to August 2026, with weekday and weekend averages differing by less than RM 0.50, indicating no weekend price surge for students.
+
+## What I reviewed
+
+I reviewed Role 4's visualisations in `src/visualise.py` and `outputs/figures/` against `outputs/tables/`. I verified that axis labels use Ringgit Malaysia (`RM`), bar charts start at zero, and district basket rankings accurately distinguish Pokok Sena (4 items, RM 57.10) from full 5-item districts (Baling at RM 89.09 to Langkawi at RM 100.50).
+
+## A decision I can defend
+
+I used non-parametric medians and interquartile ranges (`IQR`) rather than arithmetic means across all summary tables because retail grocery prices contain skewed distributions and store-level outliers. While medians protect budget estimates from extreme price spikes, a limitation is that they mask short-term promotional discounts offered by individual outlets.
