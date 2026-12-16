@@ -2,7 +2,7 @@
 
 Filled in by a member of **another** team, who follows only our README on their own computer.
 
-- Reviewer name and team: `Muhammad Irsyad Bin Ahmad Zubaini (312594)`.  Date: `2026-12-16`
+- Reviewer name and team: `Muhammad Irsyad Bin Ahmad Zubaini (312594)`, `GROUP C`.  Date: `2026-12-16`
 - Project version tested (commit or zip date): @ 8:35 PM
 
 | Step | Worked? | What went wrong, exactly (copy the error) |
