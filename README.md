@@ -29,13 +29,13 @@ fetch_data.py          downloads the 5 raw PriceCatcher CSVs and records them in
 run_all.py             runs every stage in order from raw data to product/graphs.html
 src/config.py          project paths, premise types, price bounds, and product filename
 src/load_check.py      validates raw PriceCatcher tables and halts if any check fails
-src/clean.py           filters to Kedah and 5 staples, merges lookups, and writes clean_prices.csv
+src/clean.py           filters to Kedah and 5 staples, merges lookups, and writes kedah_clean_prices.csv
 src/analyse.py         computes premise, weekday/weekend, and district basket tables + headline.json
 src/visualise.py       one plotting function per group member plus shared save_figure()
 product/graphs.qmd     Quarto source document generating the 5-chart narrative report
 product/graphs.html    self-contained HTML report built by run_all.py
 data/raw/              raw KPDN CSV files exactly as downloaded (never edited)
-data/processed/        cleaned Kedah dataset (clean_prices.csv), written by run_all.py
+data/processed/        cleaned Kedah dataset (kedah_clean_prices.csv), written by run_all.py
 outputs/               summary tables (CSV, JSON) in outputs/tables/ and charts (PNG) in outputs/figures/
 docs/                  proposal, data card, team contract, decision log, peer run, and checklists
 ```
@@ -47,8 +47,8 @@ docs/                  proposal, data card, team contract, decision log, peer ru
 | `data/raw/pricecatcher_2026-06.csv`  |  PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher) | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/pricecatcher_2026-07.csv`  | PriceCatcher (July 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 | `data/raw/pricecatcher_2026-08.csv`  | PriceCatcher (August 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/lookup_premise.csv`  | PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
-| `data/raw/lookup_item.csv`  |PriceCatcher (June 2026), KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)   | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/lookup_premise.csv`  | PriceCatcher Master Premise Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)  | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
+| `data/raw/lookup_item.csv`  |PriceCatcher Master Item Lookup , KPDN, [data.gov.my](https://data.gov.my/data-catalogue/pricecatcher)   | CC BY 4.0  | See `data/raw/MANIFEST.json`  |
 
 > **Note on large raw files:** The three monthly nationwide PriceCatcher CSVs (`pricecatcher_2026-06.csv`, `pricecatcher_2026-07.csv`, and `pricecatcher_2026-08.csv`) are too large to store on GitHub (>100 MB each) and are ignored via `.gitignore`. Running `python run_all.py` (or `python fetch_data.py`) automatically downloads them from `data.gov.my` into `data/raw/` and verifies their SHA-256 checksums against `data/raw/MANIFEST.json`.
 
@@ -66,7 +66,7 @@ Keep this table up to date: at the presentation the lecturer picks two or three 
 | 6  | Select, filter, sort; merge, concat or reshape  | `src/clean.py`, `load_raw_monthly` (`pd.concat`), `clean` (`merge`, `drop_duplicates`, `sort_values`); `src/visualise.py`, `plot_premise_item_median` (`pivot`) |
 | 7 | Category type or table  |  `src/clean.py`, `clean` & `read_processed` (`pd.Categorical` for `premise_type`); `src/analyse.py`, `premise_item_summary` & `district_basket_summary` (`groupby` summary tables`) |
 | 8  | Loop or `if`; checks that stop the pipeline  | `src/analyse.py`, `weekday_weekend_trend` (`for` loop); `src/load_check.py`, `stop_if_failed` (`if not all(...)`); `run_all.py`, `main`  |
-| 9  | Read raw, write processed and outputs  | `run_all.py`, `main` (`data/raw/` → `data/processed/clean_prices.csv` → `outputs/tables/` & `outputs/figures/`) |
+| 9  | Read raw, write processed and outputs  | `run_all.py`, `main` (`data/raw/` → `data/processed/kedah_clean_prices.csv` → `outputs/tables/` & `outputs/figures/`) |
 | 10 | String methods or regular expression  | `src/clean.py`, `clean` (`str.strip().str.lower()`, `str.upper().replace(...)`); `src/analyse.py`, `prepare_analysis_df` (`str.strip().str.upper()`, `str.title()`) |
 | 11 | Descriptive statistics  | `src/analyse.py`, `premise_item_summary` (`median`, `q25`, `q75`, `iqr`), `district_basket_summary` (`min`, `max`, `sum`, `median` |
 | 12 | Graphs saved to files  | `src/visualise.py`, `plot_premise_item_median`, `plot_graph2_staples_boxplot`, `plot_three_month_price_trend`, `plot_district_basket_ranking`, `plot_district_premise_price_gap`, and `save_figure` |
