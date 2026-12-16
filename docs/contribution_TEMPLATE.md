@@ -40,7 +40,7 @@ Copy this file to `contribution_<matric>.md`. 150 to 250 words, written by you a
 
 <!-- One cleaning, analysis or design decision, the alternative, and why yours is better. Include one limitation of your choice. -->
 
-# Contribution statement: Siti Nurin Saffiyah Binti Abd Samad (<312114>)
+# Contribution statement: Siti Nurin Saffiyah Binti Abd Samad (312114)
 
 **Role:** Role 3 (Analysis Lead)  **My graph or panel:** Weekly Grocery Basket Cost Trend (Weekday vs. Weekend)
 
