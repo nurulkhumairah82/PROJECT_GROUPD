@@ -76,7 +76,7 @@ I used non-parametric medians and interquartile ranges (`IQR`) rather than arith
 
 # Contribution statement: Nurul Najwa Binti Mustafa (311294)
 
-**Role:** Role 5 (Product Lead)  **My graph or panel:** District Premise Price Gap Across Kedah(`plot_district_premise_price_gap`)
+**Role:** Role 5 (Product Lead)   **My graph or panel:** District Premise Price Gap Across Kedah(`plot_district_premise_price_gap`)
 
 ## What I built
 
