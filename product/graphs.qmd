@@ -80,7 +80,7 @@ r2_item_col = "item_clean" if "item_clean" in prices.columns else "item"
 r2_target_items = [
     "AYAM BERSIH - STANDARD",
     "TELUR AYAM GRED C",
-    "BAWANG MERAH",
+    "BAWANG KECIL MERAH ROSE",
 ]
 r2_prices = prices[prices[r2_item_col].isin(r2_target_items)].copy()
 
