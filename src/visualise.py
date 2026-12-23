@@ -117,12 +117,22 @@ def plot_premise_item_median(premise_summary: pd.DataFrame) -> plt.Figure:
 
 # ## -------------------------------------------------------------------------
 # ## Graph 2 (owner: Nur Naajiya - Role 2): Price Spread by Premise Type
-# ## Input table: data/processed/kedah_clean_prices.csv -> outputs/figures/
+# ## Input table: data/processed/clean_prices.csv -> outputs/figures/
 # ## -------------------------------------------------------------------------
 def plot_graph2_staples_boxplot(df: pd.DataFrame) -> plt.Figure:
     """Distribution (owner: Nur Naajiya): boxplot of staple prices across premise types (no title inside figure)."""
     item_col = "item_clean" if "item_clean" in df.columns else "item"
-    available_items = sorted(df[item_col].dropna().unique().tolist())
+
+    target_items = [
+        "AYAM BERSIH - STANDARD",
+        "TELUR AYAM GRED C",
+        "BAWANG MERAH",
+    ]
+    available_items = [
+        item for item in target_items if item in df[item_col].dropna().unique()
+    ]
+    if not available_items:
+        available_items = sorted(df[item_col].dropna().unique().tolist())[:2]
 
     sub_all = df[df[item_col].isin(available_items)].copy()
     sub_all["premise_type"] = pd.Categorical(
@@ -141,7 +151,9 @@ def plot_graph2_staples_boxplot(df: pd.DataFrame) -> plt.Figure:
     for ax, item_name in zip(axes, available_items):
         sub = sub_all[sub_all[item_col] == item_name]
         unit = sub["unit"].iloc[0] if ("unit" in sub.columns and len(sub) > 0) else ""
-        x_label = f"{item_name} ({unit})" if unit else str(item_name)
+        clean_name = " ".join(str(item_name).split())
+        clean_unit = " ".join(str(unit).split())
+        x_label = f"{clean_name} ({clean_unit})" if clean_unit else clean_name
 
         sns.boxplot(
             data=sub,
