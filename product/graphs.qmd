@@ -77,13 +77,20 @@ top_spread_high_rm = f"RM {piv_g1.loc[raw_top_item].max():.2f}"
 # ROLE 2 (Nur Naajiya - Cleaning Lead): Add Graph 2 summary variables here
 # ==============================================================================
 r2_item_col = "item_clean" if "item_clean" in prices.columns else "item"
+r2_target_items = [
+    "AYAM BERSIH - STANDARD",
+    "TELUR AYAM GRED C",
+    "BAWANG MERAH",
+]
+r2_prices = prices[prices[r2_item_col].isin(r2_target_items)].copy()
+
 iqr_by_premise_item = (
-    prices.groupby(["premise_type", r2_item_col], observed=False)["price"]
+    r2_prices.groupby(["premise_type", r2_item_col], observed=True)["price"]
     .apply(lambda s: s.quantile(0.75) - s.quantile(0.25))
     .reset_index(name="iqr_rm")
 )
 premise_mean_iqr = (
-    iqr_by_premise_item.groupby("premise_type", observed=False)["iqr_rm"]
+    iqr_by_premise_item.groupby("premise_type", observed=True)["iqr_rm"]
     .mean()
     .dropna()
     .sort_values()
