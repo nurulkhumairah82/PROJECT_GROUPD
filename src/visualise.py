@@ -126,7 +126,7 @@ def plot_graph2_staples_boxplot(df: pd.DataFrame) -> plt.Figure:
     target_items = [
         "AYAM BERSIH - STANDARD",
         "TELUR AYAM GRED C",
-        "BAWANG MERAH",
+        "BAWANG KECIL MERAH ROSE",
     ]
     available_items = [
         item for item in target_items if item in df[item_col].dropna().unique()
